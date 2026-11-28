@@ -99,7 +99,7 @@ the complementary release's count in each case).
 Loads every image once: checks EXIF orientation, builds the binary mask
 (CHAKSU) or fills the polygon from expert coordinates (PAPILA), rejects masks
 where the cup extends outside the disc, computes oracle CDR/area measurements
-into `expert_measurements.csv` (kept separate from `scripts/load_images.py`'s inputs),
+into `expert_measurements.csv` (kept separate from the photos the models load),
 and produces the two resized/letterboxed image versions. Run:
 
 ```
@@ -292,8 +292,8 @@ Bosch test images, and is exactly why the rest of CHAKSU is provisional (§5);
 external test data isn't used for tuning, since the mask reference was chosen
 from the published CHAKSU numbers rather than our own held-out data (§1);
 expert measurements are never fed to the model, since `expert_measurements.csv`
-is written separately and `load_images.py` doesn't read it (§2). Preprocessing
-statistics are also not an issue here, since `load_images.py` normalises with
+is written separately and the models' photo loader (`src/glaucoma_project/shared/data/classification.py`)
+doesn't read it (§2). Preprocessing statistics are also not an issue here, since that loader normalises with
 fixed ImageNet constants rather than anything fitted to a split, so there's no
 statistic that could leak from test into train in the first place.
 

@@ -1,9 +1,11 @@
 """Score one photo with the main model (robust_segmentation), for the live demo.
 
     make predict CASE=papila_Topcon_RET042OS
+    make failure_case
 
 Prints the photo's cup-to-disc ratios, its score, the decision at the frozen threshold and the
-true label. Saves the photo with the expert's and the model's outlines to runs/demo/<case>.png.
+true label, and saves the photo with the expert's and the model's outlines to
+runs/demo/<case>.png. failure_case picks its photo by a fixed rule (see worst_missed_glaucoma).
 As in the frozen evaluation, the network first re-estimates its batch-norm statistics on the
 photos of the case's split (no labels or masks are read for that).
 """
@@ -73,6 +75,14 @@ def recorded_score(study, image_id):
     scores = pd.read_csv(path)
     match = scores[scores.image_id == image_id]
     return None if match.empty else float(match.score.iloc[0])
+
+
+def worst_missed_glaucoma(study):
+    """The failure case, chosen by a rule rather than by hand: the PAPILA glaucoma eye that the
+    frozen test run scored lowest, which is the model's most confident miss."""
+    scores = pd.read_csv(runs_directory(study) / "test" / "scores.csv")
+    missed = scores[(scores.split == "external_test") & (scores.binary_label == 1)]
+    return missed.sort_values("score").image_id.iloc[0]
 
 
 def predict_case(image_id, root=PREPARED_ROOT, device=None, splits_dir=COMMON_SPLIT_DIR, study=None):
@@ -145,11 +155,20 @@ def save_picture(result, path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("case", help="an image_id from splits/all.csv")
+    parser.add_argument("case", nargs="?", help="an image_id from splits/all.csv")
+    parser.add_argument("--failure-case", action="store_true",
+                        help="instead, the PAPILA glaucoma eye the model scored lowest")
     args = parser.parse_args()
-    result = predict_case(args.case)
+    if args.failure_case:
+        case = worst_missed_glaucoma(load_study(STUDY))
+        print("Failure case: the PAPILA glaucoma eye with the lowest recorded score\n")
+    elif args.case:
+        case = args.case
+    else:
+        parser.error("give a case ID, or --failure-case")
+    result = predict_case(case)
     print(report(result))
-    print(f"Picture     {save_picture(result, DEMO_DIR / f'{args.case}.png').relative_to(REPO_ROOT)}")
+    print(f"Picture     {save_picture(result, DEMO_DIR / f'{case}.png').relative_to(REPO_ROOT)}")
 
 
 if __name__ == "__main__":

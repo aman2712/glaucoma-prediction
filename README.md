@@ -113,7 +113,7 @@ You need Python 3.11 or newer. Training needs a GPU; the tests and the notebooks
 
 ```bash
 make setup                 # create .venv and install the project
-make test                  # 207 tests, no patient data needed
+make test                  # 208 tests, no patient data needed
 ```
 
 To use the real data, download CHAKSU and PAPILA and prepare them as described in
@@ -125,6 +125,7 @@ make measurement_baseline  # re-score measurement_baseline on both test sets: AU
 make robust_segmentation   # re-score robust_segmentation on both test sets: AUC 0.932 and 0.823 (about 2 minutes)
 make predict CASE=papila_Topcon_RET004OD   # score one photo with the main model; prints the decision
                                            # and saves runs/demo/<case>.png with the outlines
+make failure_case          # the same for the model's worst PAPILA miss (explained in docs/results.md)
 ```
 
 The trained models are too large for the repository. The last three commands download them

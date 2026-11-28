@@ -86,3 +86,14 @@ def test_a_photo_without_a_usable_outline_is_refused(setup):
 def test_a_suspect_label_is_named_as_such():
     assert pc.label_text(float("nan")).startswith("suspect")
     assert pc.label_text(1.0) == "glaucoma"
+
+
+def test_the_failure_case_is_the_lowest_scored_papila_glaucoma_eye(tmp_path):
+    folder = tmp_path / "runs" / "test"
+    folder.mkdir(parents=True)
+    pd.DataFrame({"image_id": ["a", "b", "c", "d"],
+                  "split": ["external_test", "external_test", "external_test", "in_domain_test"],
+                  "binary_label": [1.0, 1.0, 0.0, 1.0],
+                  "score": [0.30, 0.05, 0.01, 0.001]}).to_csv(folder / "scores.csv", index=False)
+    # c is healthy and d is CHAKSU, so neither counts even though they score lower
+    assert pc.worst_missed_glaucoma({"runs_dir": str(tmp_path / "runs")}) == "b"

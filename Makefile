@@ -10,6 +10,7 @@ help:
 	@echo "make measurement_baseline  re-score measurement_baseline on both test sets (a few minutes)"
 	@echo "make robust_segmentation   re-score robust_segmentation on both test sets (about 2 minutes)"
 	@echo "make predict CASE=<id>     score one photo with the main model and save a picture of its outlines"
+	@echo "make failure_case          the same for the model's worst PAPILA miss, picked by a fixed rule"
 
 setup:
 	python3 -m venv .venv
@@ -37,4 +38,7 @@ predict:
 	$(PYTHON) scripts/get_weights.py
 	$(PYTHON) -m glaucoma_project.family3_fusion_measurement.predict_case $(CASE)
 
-.PHONY: help setup test weights check_split measurement_baseline robust_segmentation predict
+failure_case: weights
+	$(PYTHON) -m glaucoma_project.family3_fusion_measurement.predict_case --failure-case
+
+.PHONY: help setup test weights check_split measurement_baseline robust_segmentation predict failure_case

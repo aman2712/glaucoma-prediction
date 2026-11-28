@@ -186,6 +186,35 @@ Learning the anatomy didn't help. EfficientNet did, so two checks followed:
 A better network on CHAKSU did not fix the drop on a new hospital, the same lesson as the shift
 studies.
 
+## A failure case
+
+We picked it by a rule, not by hand: the PAPILA glaucoma eye that the main model scored lowest,
+its most confident miss. `make failure_case` finds it from the recorded scores and runs it again.
+
+| papila_Topcon_RET088OS | Vertical | Horizontal | Area |
+|---|---:|---:|---:|
+| Ratios from the model's outline | 0.49 | 0.47 | 0.24 |
+| Ratios from the expert's outline | 0.19 | 0.19 | 0.03 |
+
+The eye has glaucoma, but it scored 0.001 against a threshold of 0.426, so it was not flagged.
+The other eye of the same patient (RET088OD) was missed the same way.
+
+Why: the model only looks at the cup-to-disc ratios, and this eye doesn't have a large cup. The
+expert's own outline gives a vertical ratio of 0.19, smaller than most of PAPILA's healthy eyes.
+The model actually drew a bigger cup than the expert, and even that is below the cup sizes that
+CHAKSU taught it to call glaucoma. PAPILA's diagnosis comes from clinical tests such as eye
+pressure and the visual field, which a photo can't show. A photo-and-cup method can't catch this
+eye, however good its outline is.
+
+It isn't a one-off. The model misses 42 of PAPILA's 85 glaucoma eyes, and the missed ones have
+smaller cups by the experts' outlines (median vertical ratio 0.38) than PAPILA's glaucoma eyes as a
+whole (0.51). The opposite error happens too: the healthy eye with the highest score (RET274OD,
+0.951) has a large cup by the expert's outline (0.66).
+
+Would it matter clinically? Yes. In screening, a missed glaucoma eye means the person isn't sent
+on for a full eye exam, and glaucoma damage can't be undone. A tool like this could only be one
+part of screening, next to eye-pressure measurement and other tests, never the only check.
+
 ## Limits that apply to everything
 
 - Patient IDs are missing for 1,304 CHAKSU photos, so a repeat patient could cross splits

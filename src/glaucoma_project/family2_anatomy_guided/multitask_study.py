@@ -1,13 +1,8 @@
 """X6: one network that outlines the disc and cup and classifies glaucoma, compared with P01's
 image-only model.
 
-Usage, in order (design in docs/experiment_log.md, "X-series design" and the X6 clarification):
-  python -m glaucoma_project.family2_anatomy_guided.multitask_study CONFIG gate-run --seed S
-  (gate-job and gate-verdict come from family1_image_classifier.variant_study; the baseline gate scores are copied)
-  python -m glaucoma_project.family2_anatomy_guided.multitask_study CONFIG train --seed S
-  python -m glaucoma_project.family2_anatomy_guided.multitask_study CONFIG freeze
-  python -m glaucoma_project.family2_anatomy_guided.multitask_study CONFIG score --out DIR   both test sets, once
-  (analyse also comes from family1_image_classifier.variant_study)
+Design: docs/experiment_log.md ("X-series design", X6 clarification). Runs on the cluster with
+hpc/multitask_gate.sbatch and hpc/multitask_train.sbatch.
 
 Only photos with both a glaucoma label and expert masks are used for training. Validation and test
 photos don't need masks.

@@ -1,10 +1,8 @@
 """The one split every model uses, saved in splits/.
 
 It is the data pipeline's split plus the extra patient grouping from effective_splits.py. It was
-written once and committed, so no model recomputes it.
-
-Build:  python -m glaucoma_project.shared.data.common_split           (won't overwrite)
-Check:  python -m glaucoma_project.shared.data.common_split --check   (rebuild and compare)
+written once and committed, so no model recomputes it. `make check-split` checks that your
+prepared data gives the same split.
 """
 import argparse
 import tempfile

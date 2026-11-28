@@ -1,7 +1,11 @@
-"""Score the frozen Baseline A once on the CHAKSU test set and on PAPILA."""
+"""Score the frozen Baseline A on the CHAKSU test set and on PAPILA. `make baseline-a` re-runs it
+into a new dated folder under runs/reproduce/ and prints the AUCs."""
+from datetime import datetime
+
 import joblib
 import pandas as pd
 import torch
+import yaml
 
 from glaucoma_project import REPO_ROOT
 from glaucoma_project.baselines.measurements_model.classification.baseline import labelled
@@ -90,3 +94,13 @@ def run_final_evaluation(config, manifest, out_dir):
     segmentation.to_csv(out_dir / "segmentation.csv", index=False)
     classification.to_csv(out_dir / "classification.csv", index=False)
     return {"classification": classification, "segmentation": segmentation}
+
+
+if __name__ == "__main__":
+    settings = yaml.safe_load((REPO_ROOT / "configs" / "baseline_a.yaml").read_text())
+    record = REPO_ROOT / "docs" / "frozen_baseline_a_common_split.json"
+    out = REPO_ROOT / "runs" / "reproduce" / f"baseline_a_{datetime.now():%Y%m%d_%H%M%S}"
+    tables = run_final_evaluation(settings, record, out)["classification"]
+    auc = tables[(tables.metric == "auc") & (tables.analysis == "main")]
+    print(auc[["split", "source", "value", "ci_low", "ci_high"]].round(3).to_string(index=False))
+    print("Saved to", out)

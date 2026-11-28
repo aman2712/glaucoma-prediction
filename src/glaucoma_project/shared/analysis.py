@@ -1,6 +1,5 @@
 """P01 analysis of the saved test scores, plus ensemble(), which the other studies use too.
 
-Usage: python -m glaucoma_project.shared.analysis --scores DIR --out DIR
 No image or model is opened. Each arm's score is the average logit of its seeds.
 """
 import argparse

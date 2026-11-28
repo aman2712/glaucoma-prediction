@@ -1,7 +1,5 @@
 """Freeze the developed image-only model, then score it once on the two test sets.
 
-Usage: python -m glaucoma_project.baselines.image_model.final --run-dir RUN [--check-only]
-
 The results go to RUN/final_evaluation/, which is never overwritten.
 """
 import argparse

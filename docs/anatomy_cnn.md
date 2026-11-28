@@ -90,17 +90,9 @@ advance (difference above 0 and the interval above 0) is met. EfficientNet was h
 - Validation has 28 glaucoma cases; differences of a few AUC points are within seed noise.
 
 ## Run it
-On the cluster (job scripts in `hpc/`; each run writes to `runs/`):
-```bash
-sbatch hpc/anatomy_train.sbatch                                   # E24-E29: 18 trainings
-python -m glaucoma_project.family2_anatomy_guided.anatomy_summary --runs runs/anatomy_cnn --out runs/anatomy_cnn_summary
-python -m glaucoma_project.family1_image_classifier.grouped_cv prepare --study runs/grouped_cv
-sbatch --export=ALL,STUDY=runs/grouped_cv hpc/grouped_cv.sbatch   # E30: 30 trainings
-python -m glaucoma_project.family1_image_classifier.grouped_cv summarize --study runs/grouped_cv
-python -m glaucoma_project.family1_image_classifier.ensemble_test prepare --out runs/ensemble_test \
-    --runs runs/anatomy_cnn --selection runs.json --historical runs/image_model/resnet18
-sbatch --export=ALL,OUT=runs/ensemble_test hpc/ensemble_test.sbatch   # E31
-```
+On the cluster: `hpc/anatomy_train.sbatch` trains all 18 runs (E24-E29), `hpc/grouped_cv.sbatch`
+the 30 runs of E30 and `hpc/ensemble_test.sbatch` scores the test sets for E31. Each run writes to `runs/`.
+
 Saved results: `docs/anatomy_cnn_evidence/` (the tables behind every number above).
 
 ## Code history

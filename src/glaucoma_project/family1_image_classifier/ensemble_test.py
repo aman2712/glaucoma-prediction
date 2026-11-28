@@ -1,9 +1,7 @@
 """E31: score the three-seed EfficientNet (E2) and ResNet-18 (E0) ensembles once on both test sets.
 
-Usage:
-  python -m glaucoma_project.family1_image_classifier.ensemble_test prepare --out DIR --runs DIR \
-      --selection FILE [--historical RUN]     fix the runs and the validation cutoffs
-  python -m glaucoma_project.family1_image_classifier.ensemble_test evaluate --out DIR   score the test sets once
+Two steps: prepare (fix the runs and the validation cutoffs), then evaluate on the cluster with
+hpc/ensemble_test.sbatch.
 
 Each ensemble averages its three seeds (mean logit of the probabilities). The cutoff of each
 ensemble comes from CHAKSU validation only. --historical adds the saved scores of Baseline B's

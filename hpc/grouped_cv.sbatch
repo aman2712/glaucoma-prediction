@@ -1,6 +1,6 @@
 #!/bin/bash
 # E30: 5 folds x 2 networks (E0, E2) x 3 seeds = 30 trainings, each scoring its held-out fold.
-# First fix the folds once: python -m glaucoma_project.family1_image_classifier.grouped_cv prepare --study runs/grouped_cv
+# First fix the folds once with the "prepare" step of grouped_cv.py.
 # Then submit from the repository root:
 #   sbatch --export=ALL,STUDY=runs/grouped_cv hpc/grouped_cv.sbatch
 #SBATCH --job-name=grouped-cv

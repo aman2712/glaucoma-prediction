@@ -2,8 +2,6 @@
 
 The frozen Baseline A U-Net only needs the photo, so this also covers photos that have no expert
 masks. No expert mask or label is used.
-
-Usage: python -m glaucoma_project.baselines.measurements_model.measurements.classification_inputs --out FILE
 """
 import argparse
 from pathlib import Path

@@ -3,8 +3,6 @@
 Each camera shows the disc at a different size. Cutting a square whose side is a fixed multiple of
 the disc size puts every camera on the same scale. Photos with no disc found keep the whole photo.
 No expert mask or label is used.
-
-Usage: python -m glaucoma_project.baselines.measurements_model.measurements.disc_boxes --out FILE
 """
 import argparse
 from pathlib import Path

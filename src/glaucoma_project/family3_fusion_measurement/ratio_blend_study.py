@@ -3,12 +3,8 @@
 The image scores are P01b's and are reused, not retrained: its held-out development scores
 (image_runs_dir) fit the blend, and its saved test logits (image_scores) are blended.
 
-Usage, in order (design in docs/experiment_log.md, "X-series design" and the X7 clarification):
-  python -m glaucoma_project.baselines.measurements_model.measurements.classification_inputs --manifest docs/frozen_x5.json --adapt --out FILE
-  python -m glaucoma_project.family3_fusion_measurement.ratio_blend_study CONFIG fit       development data only
-  python -m glaucoma_project.family3_fusion_measurement.ratio_blend_study CONFIG freeze
-  python -m glaucoma_project.family3_fusion_measurement.ratio_blend_study CONFIG score --out DIR   both test sets, once
-  python -m glaucoma_project.family3_fusion_measurement.ratio_blend_study CONFIG analyse --scores DIR --out DIR
+Design: docs/experiment_log.md ("X-series design", X7 clarification). The X5 ratios come from
+hpc/x7_measurements.sbatch.
 """
 import argparse
 import json

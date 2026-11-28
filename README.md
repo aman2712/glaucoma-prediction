@@ -116,36 +116,29 @@ hpc/                           job scripts for the university GPU cluster
 
 ## Run it
 
-You need Python 3.11 or newer. Training needs a GPU. The tests and the notebooks don't.
+You need Python 3.11 or newer. Training needs a GPU; the tests and the notebooks don't.
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt && pip install -e .
-pytest    # 162 tests, no patient data needed
+make setup        # create .venv and install the project
+make test         # 184 tests, no patient data needed
 ```
 
-To rebuild the results, download CHAKSU and PAPILA and prepare them as described in
-[`data_pipeline/README.md`](data_pipeline/README.md). Then check that your copy matches the
-fixed split:
+To use the real data, download CHAKSU and PAPILA and prepare them as described in
+[`data_pipeline/README.md`](data_pipeline/README.md). Then:
 
 ```bash
-python -m glaucoma_project.shared.data.common_split --check
+make check-split  # your prepared data gives the committed split
+make baseline-a   # re-score Baseline A on both test sets: AUC 0.943 and 0.731 (a few minutes)
+make x5           # re-score X5 on both test sets: AUC 0.932 and 0.823 (on the cluster)
 ```
 
-The commands for each experiment are in [`hpc/README.md`](hpc/README.md). For the main method
-(X5), run the steps in this order:
+The notebooks in `notebooks/` walk through each model with its saved results. Training jobs for the
+cluster are in `hpc/`, one script per experiment.
 
-```bash
-python -m glaucoma_project.family3_fusion_measurement.robust_final configs/x5.yaml train
-python -m glaucoma_project.family3_fusion_measurement.robust_final configs/x5.yaml fit-classifier
-python -m glaucoma_project.family3_fusion_measurement.robust_final configs/x5.yaml freeze
-python -m glaucoma_project.family3_fusion_measurement.robust_final configs/x5.yaml score --out runs/x5/test
-```
-
-Every run saves its settings, code version and results in its own folder under `runs/`. Before
-a model is scored on a test set, its commit, settings and the fingerprints of its files are
-recorded (`docs/frozen_*.json`). The code refuses to score a test set twice. Seeds are fixed.
-Retraining on a different GPU can still change the numbers slightly.
+Every run saves its settings, code version and results in its own folder under `runs/`. Before a
+model is scored on a test set, its commit, settings and file fingerprints are recorded
+(`docs/frozen_*.json`), and a test set is never scored twice into the same folder. Seeds are fixed;
+retraining on a different GPU can still change the numbers slightly.
 
 The code was simplified after the experiments ran (tag `pre-rewrite` is the version that produced
 them). The simplified code gives the same results: Baseline A, X5, X1 and P01b were re-run and

@@ -1,12 +1,6 @@
 """P01b: cross-fitted image scores blended with the three ratios.
 
-Usage, in order (design in docs/experiment_log.md, "P01b design"):
-  python -m glaucoma_project.family3_fusion_measurement.blend_study train --seed S   5 networks, each scores its held-out fold
-  python -m glaucoma_project.family3_fusion_measurement.blend_study job N            seed of Slurm array task N
-  python -m glaucoma_project.family3_fusion_measurement.blend_study fit              picks C and fits the blend (development data only)
-  python -m glaucoma_project.family3_fusion_measurement.blend_study freeze
-  python -m glaucoma_project.family3_fusion_measurement.blend_study score --out DIR  both test sets, once
-  python -m glaucoma_project.family3_fusion_measurement.blend_study analyse --scores DIR --out DIR
+Design: docs/experiment_log.md ("P01b design"). Runs on the cluster with hpc/p01b_train.sbatch.
 """
 import argparse
 import json

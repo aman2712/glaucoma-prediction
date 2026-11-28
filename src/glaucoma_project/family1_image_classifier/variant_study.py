@@ -1,14 +1,7 @@
 """X2, X3 and X4: one change to the photo-only CNN, compared with P01's image-only model.
 
-Usage, in order (design in docs/experiment_log.md, "X-series design"):
-  python -m glaucoma_project.family1_image_classifier.variant_study CONFIG gate-job N          prints "arm seed" of gate job N
-  python -m glaucoma_project.family1_image_classifier.variant_study CONFIG gate-run ARM --seed S
-  python -m glaucoma_project.family1_image_classifier.variant_study CONFIG gate-verdict
-  python -m glaucoma_project.family1_image_classifier.variant_study CONFIG job N               seed of training job N
-  python -m glaucoma_project.family1_image_classifier.variant_study CONFIG train --seed S
-  python -m glaucoma_project.family1_image_classifier.variant_study CONFIG freeze
-  python -m glaucoma_project.family1_image_classifier.variant_study CONFIG score --out DIR     both test sets, once
-  python -m glaucoma_project.family1_image_classifier.variant_study CONFIG analyse --scores DIR --out DIR
+Design: docs/experiment_log.md ("X-series design"). Runs on the cluster with hpc/variant_gate.sbatch
+and hpc/variant_train.sbatch.
 
 The gate trains on one camera of the development data and scores the other cameras, which stand
 in for a new camera. A variant that fails the gate is never scored on a test set. The small helpers

@@ -1,9 +1,6 @@
 """E30: does EfficientNet-B0 (E2) beat ResNet-18 (E0) on five grouped resplits of the development data?
 
-Usage:
-  python -m glaucoma_project.family1_image_classifier.grouped_cv prepare --study DIR    fix the folds once
-  python -m glaucoma_project.family1_image_classifier.grouped_cv run --study DIR --task N   N = 0..29, one training each
-  python -m glaucoma_project.family1_image_classifier.grouped_cv summarize --study DIR
+Three steps: prepare (fix the folds once), run (30 trainings, hpc/grouped_cv.sbatch), summarize.
 
 Each of the 5 outer folds holds out about a fifth of the 1,008 development photos. The rest is split
 again: "fit" photos train the network, "select" photos pick its epoch and cutoff, and only then are

@@ -1,7 +1,4 @@
-"""Train the disc and cup U-Net.
-
-Usage: python -m glaucoma_project.baselines.measurements_model.segmentation.train [--config PATH]
-"""
+"""Train the disc and cup U-Net (settings in configs/segmentation.yaml)."""
 import argparse
 import json
 import shutil

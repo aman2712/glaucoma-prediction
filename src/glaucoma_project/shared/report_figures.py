@@ -1,7 +1,5 @@
 """Example figure for the reports. It shows real patient photos, so it is saved under runs/
 (ignored by git) and never committed.
-
-Usage: python -m glaucoma_project.shared.report_figures --out runs/report/qualitative_examples.png
 """
 import argparse
 from pathlib import Path

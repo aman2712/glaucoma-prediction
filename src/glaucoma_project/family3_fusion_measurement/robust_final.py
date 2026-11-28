@@ -1,11 +1,8 @@
 """X5 after the gate: train the robust U-Net on CHAKSU train, fit the Baseline A classifier on its
 measurements, freeze both, then score the two test sets once.
 
-Usage (design in docs/experiment_log.md, "X5 clarification"):
-  python -m glaucoma_project.family3_fusion_measurement.robust_final CONFIG train
-  python -m glaucoma_project.family3_fusion_measurement.robust_final CONFIG fit-classifier
-  python -m glaucoma_project.family3_fusion_measurement.robust_final CONFIG freeze
-  python -m glaucoma_project.family3_fusion_measurement.robust_final CONFIG score --out DIR
+Design: docs/experiment_log.md ("X5 clarification"). Trained on the cluster with
+hpc/segmentation_final.sbatch; `make x5` re-scores the test sets.
 """
 import argparse
 from pathlib import Path

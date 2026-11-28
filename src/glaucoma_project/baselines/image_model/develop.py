@@ -1,10 +1,8 @@
 """Develop one image model: check the data, train, and report on the validation split.
 
-Usage: python -m glaucoma_project.baselines.image_model.develop [--config PATH] [--seed N] [--measurements FILE]
-
-A config with measurement_columns also gives the model those measurements (read from --measurements).
---seed replaces the config's seed and is added to the run name, so each seed gets its own folder.
-No test photo is opened here; final.py does that once, after freezing.
+Run it from notebooks/04_image_only_baseline.ipynb, or on the cluster with hpc/p01_train.sbatch.
+A config with measurement_columns also gives the model the three ratios. Each seed gets its own
+run folder. No test photo is opened here; final.py does that once, after freezing.
 """
 import argparse
 from pathlib import Path

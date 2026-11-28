@@ -4,11 +4,7 @@ better on new cameras than the Baseline A U-Net?
 Both are trained on one camera of the development data and scored (Dice) on the other cameras,
 which stand in for a new camera. A variant that fails the gate is never scored on a test set.
 The design is in docs/experiment_log.md ("X-series design" and the X5 clarification).
-
-Usage:
-  python -m glaucoma_project.family3_fusion_measurement.robust_study CONFIG gate-job N          prints "arm seed" of job N
-  python -m glaucoma_project.family3_fusion_measurement.robust_study CONFIG gate-run ARM --seed S
-  python -m glaucoma_project.family3_fusion_measurement.robust_study CONFIG gate-verdict
+Runs on the cluster with hpc/segmentation_gate.sbatch.
 """
 import argparse
 import json

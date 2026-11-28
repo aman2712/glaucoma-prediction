@@ -1,9 +1,6 @@
 """X1: does rescaling the cup-to-disc ratios within each dataset move the cutoff to a better place?
 
-Usage (design in docs/experiment_log.md, "X-series design"):
-  python -m glaucoma_project.family3_fusion_measurement.ratio_study gate           development data only, no test photo
-  python -m glaucoma_project.family3_fusion_measurement.ratio_study freeze
-  python -m glaucoma_project.family3_fusion_measurement.ratio_study run --out DIR  both test sets, once
+Design: docs/experiment_log.md ("X-series design"). It needs no GPU.
 """
 import argparse
 import json

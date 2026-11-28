@@ -1,8 +1,6 @@
 """Tables for E24 to E29 from the finished runs: one row per run, the mean and spread over seeds
-for each experiment, and the per-seed difference of each controlled pair.
-
-Usage: python -m glaucoma_project.family2_anatomy_guided.anatomy_summary --runs runs/anatomy_cnn --out DIR
-       [--selection-file runs.json]   (a list of run folder names, chosen before looking at the scores)
+for each experiment, and the per-seed difference of each controlled pair. An optional selection
+file lists the run folders to use, chosen before looking at the scores.
 """
 import argparse
 import json

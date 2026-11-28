@@ -1,6 +1,6 @@
 """Train one experiment of Indira's CNN study (E24 to E29; her IDs E0 to E5) on the development data.
 
-Usage: python -m glaucoma_project.family2_anatomy_guided.anatomy_study --experiment E3 --seed 2440
+Runs on the cluster with hpc/anatomy_train.sbatch (all 18 runs).
 
 Each run trains on CHAKSU train, picks its best epoch and its cutoff on CHAKSU validation, and
 writes everything to runs/anatomy_cnn/<experiment>_seed<seed>/. No test photo is opened here.

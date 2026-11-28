@@ -68,12 +68,8 @@ Sources: `validation_metrics.csv` and `final_evaluation/*_confidence_intervals.c
 - The completed baseline must not be tuned against the test results now seen; later changes are separate experiments, with test reuse disclosed.
 
 ## Reproduction
-```bash
-python -m glaucoma_project.baselines.image_model.develop                 # audit, train, validation report -> runs/image_model/<run_name>
-python -m glaucoma_project.baselines.image_model.final --run-dir runs/image_model/resnet18 --check-only
-python -m glaucoma_project.baselines.image_model.final --run-dir runs/image_model/resnet18   # freeze + one-shot test evaluation
-```
-Each run needs a new `run_name` in the config. On a GPU cluster set `CUBLAS_WORKSPACE_CONFIG=:4096:8` for deterministic kernels. Exact replication across devices and library versions is not guaranteed.
+The notebook `notebooks/04_image_only_baseline.ipynb` trains the model and scores the test sets once;
+on the cluster the job script is `hpc/p01_train.sbatch`. Each run needs a new `run_name` in the config. Results can differ slightly across devices and library versions.
 
 The recorded run was trained on a GPU (RTX 5000 Ada, torch 2.9.1+cu126, Slurm jobs 219631 and 219927; `environment.json`) with the original standalone notebook implementation, which has since been ported into `src/`. On synthetic data with fixed seeds, the port reproduced the original's training history, checkpoint weights, predictions and metrics exactly on CPU, and on the real prepared data its audit and effective split are identical. The recorded checkpoint is kept in approved team storage (not in Git); it was not re-evaluated with the port.
 

@@ -1,9 +1,6 @@
 """P01: the same CNN with and without the three ratios as extra inputs, 5 seeds each.
 
-Usage (after every run has been trained with baselines.image_model.develop):
-  python -m glaucoma_project.family3_fusion_measurement.study job N    prints "config seed" of job N (for the Slurm array)
-  python -m glaucoma_project.family3_fusion_measurement.study freeze
-  python -m glaucoma_project.family3_fusion_measurement.study score    scores both test sets once with every run
+The runs are trained on the cluster with hpc/p01_train.sbatch.
 The analysis of the saved scores is in shared/analysis.py.
 """
 import argparse

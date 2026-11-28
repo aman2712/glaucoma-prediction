@@ -8,10 +8,10 @@ The efficientnet and resnet_reference ensembles each use original 808/200-traine
 
 | Dataset | Model | n / positives | AUROC | AP | Sensitivity | Specificity | Brier |
 |---|---|---:|---:|---:|---:|---:|---:|
-| CHAKSU | Historical B, single ResNet | 335 / 51 | 0.7921 | 0.4078 | 86.27% | 55.63% | 0.1230 |
+| CHAKSU | photo_baseline, single ResNet | 335 / 51 | 0.7921 | 0.4078 | 86.27% | 55.63% | 0.1230 |
 | CHAKSU | Matched resnet_reference, three ResNets | 335 / 51 | 0.8112 | 0.4691 | 78.43% | 60.92% | 0.1097 |
 | CHAKSU | efficientnet, three EfficientNets | 335 / 51 | 0.8418 | 0.5305 | 86.27% | 61.62% | 0.1098 |
-| PAPILA | Historical B, single ResNet | 420 / 87 | 0.7362 | 0.4348 | 59.77% | 75.68% | 0.1939 |
+| PAPILA | photo_baseline, single ResNet | 420 / 87 | 0.7362 | 0.4348 | 59.77% | 75.68% | 0.1939 |
 | PAPILA | Matched resnet_reference, three ResNets | 420 / 87 | 0.7360 | 0.4424 | 29.89% | 92.79% | 0.1987 |
 | PAPILA | efficientnet, three EfficientNets | 420 / 87 | 0.7268 | 0.4319 | 63.22% | 70.57% | 0.1914 |
 
@@ -22,22 +22,22 @@ efficientnet AUROC 95% grouped-bootstrap intervals: CHAKSU **0.7807–0.8933**, 
 | AUROC difference | CHAKSU estimate [95% CI] | PAPILA estimate [95% CI] |
 |---|---:|---:|
 | efficientnet minus matched resnet_reference | +0.0307 [-0.0123, +0.0723] | -0.0092 [-0.0863, +0.0640] |
-| efficientnet minus historical B | +0.0497 [+0.0074, +0.0928] | -0.0094 [-0.0897, +0.0632] |
+| efficientnet minus photo_baseline | +0.0497 [+0.0074, +0.0928] | -0.0094 [-0.0897, +0.0632] |
 
-Intervals use 2,000 paired resamples of whole analysis groups (314 CHAKSU; 210 PAPILA), conditional on fitted models and thresholds. Both primary matched-resnet_reference intervals include zero. The historical CHAKSU gain excludes zero, but that comparison also changes the number of ensemble members, so it does not isolate architecture effects. No external AUROC improvement was demonstrated.
+Intervals use 2,000 paired resamples of whole analysis groups (314 CHAKSU; 210 PAPILA), conditional on fitted models and thresholds. Both primary matched-resnet_reference intervals include zero. The CHAKSU gain over photo_baseline excludes zero, but that comparison also changes the number of ensemble members, so it does not isolate architecture effects. No external AUROC improvement was demonstrated.
 
-On PAPILA efficientnet detects 55/87 positives, misses 32, and flags 98/333 negatives. Relative to historical B, this is three additional detected positives and 17 additional false positives. The validation 90% sensitivity target does not transfer. Higher sensitivity than resnet_reference comes with lower specificity; it is not evidence of dominance at all operating points.
+On PAPILA efficientnet detects 55/87 positives, misses 32, and flags 98/333 negatives. Relative to photo_baseline, this is three additional detected positives and 17 additional false positives. The validation 90% sensitivity target does not transfer. Higher sensitivity than resnet_reference comes with lower specificity; it is not evidence of dominance at all operating points.
 
-## Measurement measurement_baseline: descriptive comparison
+## measurement_baseline: descriptive comparison
 
 measurement_baseline scores were not located for this evaluation, so its published common-split results are transcribed from `docs/measurement_baseline.md`, not recomputed. Its cohort is segmentation-eligible; [measurement_baseline_eligible_subset.csv](measurement_baseline_eligible_subset.csv) reports a post-hoc descriptive restriction of the already frozen image predictions to that predefined eligibility policy, without new inference or tuning.
 
-| Cohort | Measurement A, published AUROC | efficientnet on matching eligibility policy | Historical B on matching eligibility policy |
+| Cohort | measurement_baseline, published AUROC | efficientnet on matching eligibility policy | photo_baseline on matching eligibility policy |
 |---|---:|---:|---:|
 | CHAKSU: 326 / 50 positives | 0.943 [0.898–0.976] | 0.8421 | 0.7929 |
 | PAPILA: 418 / 85 positives | 0.731 [0.663–0.791] | 0.7275 | 0.7351 |
 
-A's published intervals use image-level resampling. No paired efficientnet–A interval can be calculated without A's actual aligned per-image scores. Threshold criteria and training procedures also differ. Anatomy remains numerically stronger on CHAKSU, whose suspicion labels track cup morphology; PAPILA values are similar and do not establish comparative clinical utility.
+measurement_baseline's published intervals use image-level resampling. No paired efficientnet–measurement_baseline interval can be calculated without its aligned per-image scores. Threshold criteria and training procedures also differ. Anatomy remains numerically stronger on CHAKSU, whose suspicion labels track cup morphology; PAPILA values are similar and do not establish comparative clinical utility.
 
 ## Evidence-supported conclusion
 

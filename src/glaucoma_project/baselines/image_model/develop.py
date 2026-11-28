@@ -73,7 +73,7 @@ def develop(config, root=PREPARED_ROOT, runs_dir=RUNS_DIR, splits_dir=COMMON_SPL
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, default=REPO_ROOT / "configs" / "image_model.yaml")
+    parser.add_argument("--config", type=Path, default=REPO_ROOT / "configs" / "photo_baseline.yaml")
     parser.add_argument("--seed", type=int, help="replaces the config's seed and is added to the run name")
     parser.add_argument("--measurements", type=Path, help="measurements file, for configs with measurement_columns")
     parser.add_argument("--runs-dir", type=Path, default=RUNS_DIR)

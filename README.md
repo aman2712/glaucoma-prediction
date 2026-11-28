@@ -122,7 +122,7 @@ You need Python 3.11 or newer. Training needs a GPU. The tests and the notebooks
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt && pip install -e .
-pytest    # 165 tests, no patient data needed
+pytest    # 162 tests, no patient data needed
 ```
 
 To rebuild the results, download CHAKSU and PAPILA and prepare them as described in
@@ -144,6 +144,10 @@ python -m glaucoma_project.family3_fusion_measurement.robust_final configs/x5.ya
 ```
 
 Every run saves its settings, code version and results in its own folder under `runs/`. Before
-a model ever sees a test set, its code, settings and files are frozen and their fingerprints
-are recorded (`docs/frozen_*.json`). The code refuses to score a test set twice. Seeds are
-fixed. Retraining on a different GPU can still change the numbers slightly.
+a model is scored on a test set, its commit, settings and the fingerprints of its files are
+recorded (`docs/frozen_*.json`). The code refuses to score a test set twice. Seeds are fixed.
+Retraining on a different GPU can still change the numbers slightly.
+
+The code was simplified after the experiments ran (tag `pre-rewrite` is the version that produced
+them). The simplified code gives the same results: Baseline A, X5, X1 and P01b were re-run and
+match the saved results exactly.

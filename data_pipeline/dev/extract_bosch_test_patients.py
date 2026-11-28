@@ -1,55 +1,50 @@
-"""Build patient_groups.csv entries for CHAKSU images where patient identity is
-recoverable from the filename itself: CHAKSU Bosch test-release files are named
-P<patient_number>_Image<1 or 2>.JPG. Every other CHAKSU camera/release has no
-such pattern (plain sequential numbers) and is left unmapped, this script
-only ever writes rows it can justify directly from a filename.
+"""Write patient_groups.csv for the only CHAKSU photos whose patient is known.
 
-Usage:
-    python3 extract_bosch_test_patients.py --out artifacts --write patient_groups.csv
+CHAKSU's Bosch test-release photos are named P<patient>_Image<1 or 2>, so two photos with the
+same P number are the same patient. No other CHAKSU camera or release has this, so those
+photos are left out of the file.
+
+    python dev/extract_bosch_test_patients.py --out artifacts --write patient_groups.csv
 """
 import argparse
 import csv
 import re
 from pathlib import Path
 
+BOSCH_TEST_NAME = re.compile(r"P(\d+)_Image[12]", re.IGNORECASE)
+
+
+def is_bosch_test(row):
+    return row["dataset"] == "chaksu" and row["camera"] == "Bosch" and row["chaksu_release"] == "test"
+
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--out', type=Path, required=True)
-    parser.add_argument('--write', type=Path, required=True,
-                        help='Output patient_groups.csv (image_id,patient_id)')
+    parser.add_argument("--out", type=Path, required=True, help="the pipeline's output folder")
+    parser.add_argument("--write", type=Path, required=True, help="where to write image_id,patient_id")
     args = parser.parse_args()
 
-    rows = []
-    with (args.out / 'prepared_manifest.csv').open(encoding='utf-8-sig', newline='') as f:
-        manifest = list(csv.DictReader(f))
-
-    matched, unmatched_bosch_test = 0, 0
-    for row in manifest:
-        if row['dataset'] != 'chaksu' or row['camera'] != 'Bosch' or row['chaksu_release'] != 'test':
-            continue
-        stem = Path(row['image_path']).stem  # e.g. "P16_Image1"
-        m = re.fullmatch(r'P(\d+)_Image[12]', stem, re.IGNORECASE)
-        if m:
-            rows.append(dict(image_id=row['image_id'], patient_id=f'chaksu_bosch_test_P{int(m.group(1))}'))
-            matched += 1
+    with (args.out / "prepared_manifest.csv").open(encoding="utf-8-sig", newline="") as handle:
+        manifest = list(csv.DictReader(handle))
+    rows, unmatched = [], 0
+    for row in filter(is_bosch_test, manifest):
+        stem = Path(row["image_path"]).stem  # for example P16_Image1
+        match = BOSCH_TEST_NAME.fullmatch(stem)
+        if match:
+            rows.append({"image_id": row["image_id"], "patient_id": f"chaksu_bosch_test_P{int(match[1])}"})
         else:
-            unmatched_bosch_test += 1
-            print(f'  no P## pattern match: {stem} ({row["image_id"]})')
+            unmatched += 1
+            print(f"  {stem} ({row['image_id']}) is not named P<number>_Image<1 or 2>")
 
-    with args.write.open('w', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=['image_id', 'patient_id'])
-        w.writeheader()
-        w.writerows(rows)
-
-    n_patients = len({r['patient_id'] for r in rows})
-    print(f'\nMatched {matched} CHAKSU Bosch-test images to {n_patients} patients.')
-    if unmatched_bosch_test:
-        print(f'{unmatched_bosch_test} Bosch-test images did NOT match the P##_ImageN pattern -- inspect these before trusting this mapping.')
-    print(f'Wrote {args.write}')
-    print('Every other CHAKSU image (Bosch train, all Forus, all Remidio) has no recoverable '
-          'patient signal and is intentionally left out of this file.')
+    with args.write.open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=["image_id", "patient_id"])
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"Matched {len(rows)} Bosch test photos to {len({r['patient_id'] for r in rows})} patients "
+          f"and wrote {args.write}.")
+    if unmatched:
+        print(f"{unmatched} Bosch test photos did not match the naming pattern. Check them before using the file.")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

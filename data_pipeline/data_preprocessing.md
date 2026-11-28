@@ -188,7 +188,7 @@ Remidio camera.
 ### Manual review of the 26 candidates
 
 Every one of the 26 candidates was visually inspected (image pairs copied into
-labeled folders via `make_review_folders.py` for side-by-side comparison). **Result: all 26 were marked `not_duplicate`.** Two of the 26
+labeled folders via `dev/make_review_folders.py` for side-by-side comparison). **Result: all 26 were marked `not_duplicate`.** Two of the 26
 crossed the CHAKSU train/test release boundary
 (`Remidio_train_IMG_2452`↔`Remidio_test_IMG_3922`,
 `Remidio_train_IMG_2674`↔`Remidio_test_IMG_3816`); both were confirmed as different photos, so no images were quarantined for release overlap
@@ -220,7 +220,7 @@ back to a provisional split, three sources were checked directly:
    apparently the same person. Either way, `P<n>` functions as a genuine
    two-image patient identifier for this one release.
 
-`extract_bosch_test_patients.py` extracts this mapping directly from the
+`dev/extract_bosch_test_patients.py` extracts this mapping directly from the
 41 Bosch-test filenames (`patient_groups.csv`), producing real, filename-
 derived patient identity for those 41 images. This is not an ID we created but rather it is read directly from information the dataset's own undocumented file-naming already
 contains.
@@ -264,18 +264,9 @@ linkage was applied and nothing else was), and the limitation note verbatim.
   `patient_mapping_sha256` — a given split can be tied back to the exact
   inputs that produced it.
 - `preparation_summary.json` records the exact Python/NumPy versions and a
-  SHA-256 of `prepare_data.py` itself.
-- Full command sequence to reproduce from scratch:
-  ```bash
-  python3 prepare_data.py inventory --config config.json --out artifacts
-  python3 prepare_data.py prepare   --config config.json --out artifacts
-  # review artifacts/near_duplicate_review.csv (see §4) and
-  # artifacts/quality_review.csv before splitting
-  python3 extract_bosch_test_patients.py --out artifacts --write patient_groups.csv
-  python3 prepare_data.py split --config config.json --out artifacts \
-    --patient-groups patient_groups.csv --allow-provisional \
-    --limitation-note "<see §5 for exact text>"
-  ```
+  SHA-256 of `preparation.py` itself.
+- The commands to rebuild everything from the raw downloads are in
+  [README.md](README.md#run-it).
 - Unit tests (`data_pipeline/tests/test_preparation.py`, 11 tests) cover mask
   validation, measurement correctness, contour rasterization, letterboxing,
   label-string parsing, deterministic grouped splitting, transitive duplicate

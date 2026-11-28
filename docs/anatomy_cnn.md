@@ -94,7 +94,8 @@ advance (difference above 0 and the interval above 0) is met. EfficientNet was h
 On the cluster: `hpc/anatomy_train.sbatch` trains all 18 runs (resnet_reference-strong_colour), `hpc/grouped_cv.sbatch`
 the 30 runs of efficientnet_resplit and `hpc/ensemble_test.sbatch` scores the test sets for efficientnet_test. Each run writes to `runs/`.
 
-Saved results: `docs/anatomy_cnn_evidence/` (the tables behind every number above).
+Saved results: `docs/anatomy_cnn_evidence/` (the tables behind every number above). The notebook
+`notebooks/08_anatomy_cnn.ipynb` shows them.
 
 ## Code history
 The study first ran from its own folder (`hpc_experiments/`, Indira's commits on 14 and 15 November).

@@ -109,7 +109,7 @@ configs/                       settings for each experiment (YAML)
 splits/                        the fixed patient-level split
 scripts/                       prepares the raw datasets and makes the split
 docs/                          write-ups, experiment log, frozen records and result tables
-notebooks/                     one notebook per model, reading the saved results
+notebooks/                     one notebook per study, showing the saved results
 tests/                         unit tests, no patient data needed
 hpc/                           job scripts for the university GPU cluster
 ```

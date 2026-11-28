@@ -85,7 +85,7 @@ calibration and known failures.
 
 ## Everything we tried
 
-[`docs/experiment_log.md`](docs/experiment_log.md) lists all 31 experiments, including the
+[`docs/experiment_log.md`](docs/experiment_log.md) lists all 32 experiments, including the
 ones that failed. Each entry has its hypothesis (written before the run), settings, result and
 next step. [`docs/results.md`](docs/results.md) explains each study and its result in plain words,
 and says which saved file every number comes from.

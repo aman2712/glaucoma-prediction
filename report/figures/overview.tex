@@ -1,0 +1,62 @@
+% Fig. 1: the main model (top) and how every model was evaluated (bottom). Drawn, no patient photo.
+\begin{tikzpicture}[
+  font=\scriptsize, >=Stealth, node distance=3.2mm,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=2.5pt, minimum height=9mm, fill=white},
+  main/.style={box, fill=blue!7, draw=blue!55!black},
+  stepbox/.style={box, minimum height=8mm, fill=gray!7},
+  test/.style={box, minimum height=8mm, fill=orange!12, draw=orange!60!black},
+  note/.style={align=center, font=\tiny, text=black!70},
+  arr/.style={->, thick, black!70}]
+
+% ---- (a) the model ----
+\node[anchor=west, font=\footnotesize\bfseries] at (-0.55,1.4) {(a) The main model: robust\_segmentation};
+% schematic fundus photo
+\begin{scope}[shift={(0,0)}]
+  \fill[black!85] (0,0) circle (0.5);
+  \fill[orange!70!red!80] (0,0) circle (0.46);
+  \fill[yellow!70!orange] (0.17,0.04) ellipse (0.15 and 0.17);
+  \fill[yellow!25] (0.18,0.05) ellipse (0.07 and 0.08);
+  \draw[red!50!black, line width=0.3pt] (0.17,0.04) .. controls (-0.1,0.25) .. (-0.35,0.2);
+  \draw[red!50!black, line width=0.3pt] (0.17,0.04) .. controls (-0.1,-0.2) .. (-0.35,-0.22);
+\end{scope}
+\node[note] at (0,-0.68) {fundus photo\\512\,px};
+
+\node[main, minimum width=22mm] (unet) at (2.0,0) {U-Net\\(ResNet-34 encoder)};
+\node[note, above=0.6mm of unet] {training: zoom 0.6--1.6, colour,\\contrast and gamma changes};
+\node[note, below=0.6mm of unet] {test: batch-norm statistics\\re-estimated on each test set};
+\draw[arr] (0.55,0) -- (unet);
+
+% outlines
+\node[right=5mm of unet, minimum width=10mm, minimum height=10mm] (masks) {};
+\draw[blue!60!black, thick] (masks.center) ellipse (0.36 and 0.42);
+\draw[green!50!black, thick] ($(masks.center)+(0.02,0.02)$) ellipse (0.17 and 0.2);
+\node[note, below=4.5mm of masks.center] {disc and cup\\outlines};
+\draw[arr] (unet) -- ($(masks.center)-(0.42,0)$);
+
+\node[stepbox, right=6mm of masks, minimum width=17mm] (ratios) {3 cup-to-disc\\ratios\\{\tiny vertical, horizontal, area}};
+\draw[arr] ($(masks.center)+(0.42,0)$) -- (ratios);
+\node[stepbox, right=of ratios, minimum width=14mm] (lr) {logistic\\regression};
+\draw[arr] (ratios) -- (lr);
+\node[stepbox, right=of lr, minimum width=15mm] (score) {score\\$\geq 0.426$?};
+\draw[arr] (lr) -- (score);
+\node[note, right=1.5mm of score] {flag for\\eye exam};
+
+% ---- (b) the protocol ----
+\begin{scope}[yshift=-2.55cm]
+\node[anchor=west, font=\footnotesize\bfseries] at (-0.55,0.95) {(b) Evaluation protocol (every study)};
+\node[stepbox, minimum width=20mm] (dev) at (0.55,0) {CHAKSU train\\808 + val 200\\{\tiny patient-grouped split}};
+\node[stepbox, right=of dev, minimum width=22mm] (gate) {development check\\{\tiny train on Remidio,}\\{\tiny score Bosch + Forus}};
+\node[stepbox, right=7mm of gate, minimum width=19mm] (freeze) {freeze\\{\tiny commit + file hashes}};
+\node[test, right=of freeze, minimum width=23mm, yshift=4.6mm] (t1) {CHAKSU test {\tiny (same source)}};
+\node[test, right=of freeze, minimum width=23mm, yshift=-4.6mm] (t2) {PAPILA {\tiny (new hospital)}};
+\node[stepbox, right=of t1, yshift=-4.6mm, minimum width=17mm] (boot) {paired\\bootstrap\\{\tiny over patients}};
+\draw[arr] (dev) -- (gate);
+\draw[arr] (gate) -- node[note, above=-0.3mm] {pass} (freeze);
+\draw[arr] (freeze.east) -- (t1.west);
+\draw[arr] (freeze.east) -- (t2.west);
+\draw[arr] (t1.east) -- (boot);
+\draw[arr] (t2.east) -- (boot);
+\node[note, below=0.4mm of t2] {scored once};
+\node[note, below=0.4mm of gate] {fail: never tested};
+\end{scope}
+\end{tikzpicture}

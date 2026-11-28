@@ -12,7 +12,7 @@
 \title{Measuring the Optic Disc and Cup for Glaucoma Prescreening: Controlled Comparisons and a Test at a New Hospital}
 \titlerunning{Disc and Cup Measurement for Glaucoma Prescreening}
 \author{Yomna Elnikety \and Indira Duisembayeva \and Md Aman Khan}
-\authorrunning{Y. Elnikety et al.}
+\authorrunning{\mbox{}}
 \institute{ENG2440 Capstone Project, Fall 2026\\Mohamed bin Zayed University of Artificial Intelligence}
 \maketitle
 
@@ -45,7 +45,7 @@ The optic cup is the pale hollow in the middle of the optic disc. As glaucoma ki
 
 \textbf{New cameras and hospitals.} Disc and cup segmentation is known to degrade on images from another device. pOSAL~\cite{posal} adapts with adversarial learning on target images, and DoFE~\cite{dofe} learns features meant to generalise to unseen datasets. A simpler idea is to re-estimate batch-normalisation statistics on target images (AdaBN)~\cite{adabn}; Tent~\cite{tent} extends this with entropy minimisation at test time. Our main method combines strong augmentation with AdaBN, the cheapest of these.
 
-\textbf{Trust.} Modern networks are often poorly calibrated~\cite{guo}, so we report Brier score and calibration error, and we summarise the main model on a model card~\cite{modelcards}.
+\textbf{Trust.} Networks are often poorly calibrated~\cite{guo}, so we report calibration, and summarise the main model on a model card~\cite{modelcards}.
 
 \section{Data and Cohort}
 The raw inventory has 1,833 photos: 1,345 from \Chaksu{} (1,009 training release and 336 test release) and 488 from PAPILA (244 patients)~\cite{chaksu,papila}. The \Chaksu{} label is the majority of five experts' decisions (``glaucoma suspect'' or ``normal''); it is an opinion about the photo, not a confirmed diagnosis. Its outlines are the STAPLE combination~\cite{staple} of the five experts. PAPILA's label is a clinical diagnosis (333 healthy, 87 glaucoma, 68 suspect) made with eye pressure, visual fields and other tests; we use expert~1's outlines. PAPILA suspects are left out of classification but kept for segmentation.
@@ -72,7 +72,7 @@ PAPILA & 420 (87) & 486 & test, new hospital\\\bottomrule
 Fig.~\ref{fig:overview} shows the main model and the protocol every study followed. Experiment names match the repository's configs, records and experiment log.
 
 \begin{figure}[t]
-\centering\resizebox{\linewidth}{!}{\input{figures/overview.tex}}
+\centering\input{figures/overview.tex}
 \caption{(a) The main model. A U-Net outlines the disc and cup, three ratios are measured, and a logistic regression gives the score. Robust segmentation changes only how the U-Net is trained and adds a batch-norm step at test time. (b) The protocol. A study reaches the test sets only after it passes a development check and is frozen; each test set is then scored once.}\label{fig:overview}
 \end{figure}
 
@@ -120,17 +120,20 @@ The classifier is refitted on the robust U-Net's development measurements with t
 Table~\ref{tab:main} gives the main results. On the training hospital the measurements beat the whole-photo network by a wide margin (0.943 against 0.792). On PAPILA every model fell, and the two baselines ended up level (0.731 and 0.736). Robust segmentation lifted PAPILA to 0.823, a paired gain of +0.092 (+0.036 to +0.151), and was level on \Chaksu{} ($-0.011$, $-0.040$ to $+0.015$). It mended the outlines that had failed: on PAPILA, disc Dice rose from 0.800 to 0.926, cup Dice from 0.458 to 0.535, and the vCDR error fell from 0.215 to 0.172. The batch-norm step itself made no measurable difference (PAPILA disc Dice 0.926 with it, 0.923 without), so the gain came from the training changes.
 
 \begin{table}[t]
-\caption{AUROC with 95\% intervals (patient-group bootstrap). Measurement models are tested on photos with a valid expert outline (326 and 418 photos); photo models on all labelled photos (335 and 420).}\label{tab:main}
-\centering\small\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lll}\toprule
-Model & \Chaksu{} test & PAPILA\\\midrule
-measurement\_baseline & 0.943 [0.898, 0.976] & 0.731 [0.663, 0.791]\\
-\quad same classifier, expert outlines & 0.984 [0.973, 0.993] & 0.799 [0.738, 0.856]\\
-photo\_baseline (ResNet-18, 1 seed) & 0.792 [0.722, 0.851] & 0.736 [0.664, 0.804]\\
-ratio\_inputs, photo only (5 seeds) & 0.813 [0.745, 0.874] & 0.764 [0.695, 0.828]\\
-ratio\_inputs, + ratios (5 seeds) & 0.816 [0.749, 0.876] & 0.770 [0.703, 0.833]\\
-efficientnet (EfficientNet-B0, 3 seeds) & 0.842 [0.781, 0.893] & 0.727 [0.649, 0.800]\\
-\textbf{robust\_segmentation (main)} & 0.932 [0.892, 0.968] & \textbf{0.823 [0.766, 0.873]}\\\bottomrule
+\caption{AUROC on the two test sets, with 95\% intervals from a patient-group bootstrap. Measurement models use a U-Net; photo models a ResNet-18, except efficientnet (EfficientNet-B0). Seeds: networks averaged. Measurement models need a valid expert outline for their Dice score, so they are tested on slightly fewer photos.}\label{tab:main}
+\centering\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lc cc cc@{}}\toprule
+& & \multicolumn{2}{c}{\Chaksu{} test} & \multicolumn{2}{c}{PAPILA}\\\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Model & Seeds & AUROC & 95\% CI & AUROC & 95\% CI\\\midrule
+\multicolumn{6}{@{}l}{\emph{Measurement models} (326 and 418 photos)}\\
+\quad measurement\_baseline & 1 & 0.943 & {\footnotesize 0.898--0.976} & 0.731 & {\footnotesize 0.663--0.791}\\
+\quad \textbf{robust\_segmentation} & 1 & 0.932 & {\footnotesize 0.892--0.968} & \textbf{0.823} & {\footnotesize 0.766--0.873}\\
+\quad expert outlines (reference) & -- & 0.984 & {\footnotesize 0.973--0.993} & 0.799 & {\footnotesize 0.738--0.856}\\\addlinespace
+\multicolumn{6}{@{}l}{\emph{Photo models} (335 and 420 photos)}\\
+\quad photo\_baseline & 1 & 0.792 & {\footnotesize 0.722--0.851} & 0.736 & {\footnotesize 0.664--0.804}\\
+\quad ratio\_inputs, photo only & 5 & 0.813 & {\footnotesize 0.745--0.874} & 0.764 & {\footnotesize 0.695--0.828}\\
+\quad ratio\_inputs, photo + ratios & 5 & 0.816 & {\footnotesize 0.749--0.876} & 0.770 & {\footnotesize 0.703--0.833}\\
+\quad efficientnet & 3 & 0.842 & {\footnotesize 0.781--0.893} & 0.727 & {\footnotesize 0.649--0.800}\\\bottomrule
 \end{tabular}
 \end{table}
 
@@ -194,18 +197,18 @@ Healthy, flagged & 8 & 0.56 & 0.60\\\bottomrule
 
 \textbf{Much of the new-hospital drop is in the labels, not the photos.} The same classifier given the experts' own outlines reached only 0.799 on PAPILA, and our main model reached 0.823. Better outlines therefore cannot close the gap on their own. PAPILA's experts draw smaller cups than \Chaksu{}'s (mean vertical CDR 0.36 against 0.55, so PAPILA's glaucoma eyes look like \Chaksu{}'s healthy ones), and PAPILA's label is a clinical diagnosis that includes glaucoma with small cups. A model that learns \Chaksu{}'s idea of glaucoma meets a different definition at PAPILA. That our model edges past the expert-outline reference does not make it better than the experts: it is one model and one classifier, the difference is within noise, and the reference is not a strict ceiling.
 
-\textbf{Robust training is a real but modest fix.} Robust segmentation repaired the outlines and raised PAPILA AUROC for every seed we tried. The average gain (+0.066) is the fairer number to quote, and one seed's interval includes zero. The batch-norm step did nothing measurable; zoom and colour augmentation did the work.
+\textbf{Robust training is a real but modest fix.} It repaired the outlines and raised PAPILA AUROC for every seed we tried; the average gain (+0.066) is the fairer number to quote. The batch-norm step did nothing measurable; zoom and colour augmentation did the work.
 
-\textbf{Clinical relevance.} In screening a missed glaucoma eye means a person is not sent for an exam, and the damage that follows cannot be undone. At the frozen threshold the model misses half of PAPILA's glaucoma. Used at a new site, it would need a threshold set on that site's own labelled photos, and it would only ever be one part of screening, next to eye-pressure measurement and a specialist's review.
+\textbf{Clinical relevance.} A missed glaucoma eye means a person is not sent for an exam, and the damage that follows cannot be undone. At the frozen threshold the model misses half of PAPILA's glaucoma, so a new site would need its own threshold, and the tool would only ever sit next to eye-pressure measurement and a specialist's review.
 
 \textbf{Limits.} Most \Chaksu{} photos have no patient ID, so a repeat patient could cross the split. We have two datasets and 50 to 87 glaucoma cases per test set, so only large differences show. Every result after the baselines reused the test sets and is exploratory. The seed check and the trust analysis were done after the result was known. Label definition, outline style, camera and population all change at once between the two hospitals, so the drop cannot be pinned on any one of them. The data are curated retrospective clinic photos.
 
 \textbf{What stronger evidence needs.} An untouched external dataset with reliable patient IDs, scored once with a threshold fixed in advance; more hospitals, with several experts outlining the same eyes; a threshold and calibration set on separate local data; and a prospective screening study that counts referrals, missed cases and ungradable photos.
 
-\textbf{Bonus challenge.} We attempted the external generalisation and robustness challenge: frozen models tested on a separate hospital with a protocol fixed beforehand, analysis of the shift, calibration, cameras and failures, and one mitigation chosen on a separate development subset (Bosch and Forus) and compared with a paired bootstrap. The repository's model card records what changed and whether it helped.
+\textbf{Bonus challenge.} We attempted the external generalisation challenge: a frozen protocol on a separate hospital, analysis of shift, calibration, cameras and failures, and one mitigation chosen on a separate development subset and compared with a paired bootstrap. The repository's model card records whether it helped.
 
 \section{Conclusion}
-Measuring the disc and cup beat a whole-photo network on the hospital it was trained on, and adding the ratios to a CNN did not help. At a new hospital every model dropped. Training the segmentation network to cope with new cameras recovered part of the drop (PAPILA AUROC 0.731 to 0.823; +0.066 on average over five seeds). The rest is largely a difference in how the two hospitals define glaucoma and draw the cup, which no image-side fix can remove. The threshold and the score's meaning also did not transfer, so a new site would need its own calibration before any clinical use.
+Measuring the disc and cup beat a whole-photo network on the hospital it was trained on, and adding the ratios to a CNN did not help. At a new hospital every model dropped. Training the segmentation network to cope with new cameras recovered part of the drop (PAPILA AUROC 0.731 to 0.823; +0.066 on average over five seeds). Much of the rest comes from how the two hospitals define glaucoma and draw the cup, which no image-side fix can remove, and the threshold did not transfer, so a new site would need its own calibration.
 
 \bibliographystyle{splncs04}
 \bibliography{references}

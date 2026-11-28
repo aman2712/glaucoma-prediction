@@ -1,62 +1,70 @@
-% Fig. 1: the main model (top) and how every model was evaluated (bottom). Drawn, no patient photo.
+% Fig. 1: (a) the main model, (b) the evaluation protocol. Drawn in TikZ at the page's text width
+% (about 12 cm), so it is not scaled; no patient photo.
+\definecolor{accent}{RGB}{40,80,160}
 \begin{tikzpicture}[
-  font=\scriptsize, >=Stealth, node distance=3.2mm,
-  box/.style={draw, rounded corners=2pt, align=center, inner sep=2.5pt, minimum height=9mm, fill=white},
-  main/.style={box, fill=blue!7, draw=blue!55!black},
-  stepbox/.style={box, minimum height=8mm, fill=gray!7},
-  test/.style={box, minimum height=8mm, fill=orange!12, draw=orange!60!black},
-  note/.style={align=center, font=\tiny, text=black!70},
-  arr/.style={->, thick, black!70}]
+  font=\sffamily\footnotesize, >={Stealth[length=1.5mm]},
+  box/.style={draw=black!55, rounded corners=1.5pt, fill=black!4, align=center,
+              minimum height=8.5mm, minimum width=17mm, inner sep=2pt, line width=0.5pt},
+  data/.style={box, fill=orange!10, draw=orange!60!black, minimum height=6mm, minimum width=21mm},
+  flow/.style={->, draw=black!60, line width=0.6pt},
+  sub/.style={font=\sffamily\scriptsize, text=black!60},
+  panel/.style={font=\sffamily\small\bfseries, anchor=west},
+  tag/.style={circle, fill=accent, text=white, font=\sffamily\scriptsize\bfseries,
+              inner sep=0pt, minimum size=3.4mm}]
 
-% ---- (a) the model ----
-\node[anchor=west, font=\footnotesize\bfseries] at (-0.55,1.4) {(a) The main model: robust\_segmentation};
-% schematic fundus photo
-\begin{scope}[shift={(0,0)}]
-  \fill[black!85] (0,0) circle (0.5);
-  \fill[orange!70!red!80] (0,0) circle (0.46);
-  \fill[yellow!70!orange] (0.17,0.04) ellipse (0.15 and 0.17);
-  \fill[yellow!25] (0.18,0.05) ellipse (0.07 and 0.08);
-  \draw[red!50!black, line width=0.3pt] (0.17,0.04) .. controls (-0.1,0.25) .. (-0.35,0.2);
-  \draw[red!50!black, line width=0.3pt] (0.17,0.04) .. controls (-0.1,-0.2) .. (-0.35,-0.22);
-\end{scope}
-\node[note] at (0,-0.68) {fundus photo\\512\,px};
+% ===================== (a) the model =====================
+\node[panel] at (-0.05,1.0) {(a) Main model};
 
-\node[main, minimum width=22mm] (unet) at (2.0,0) {U-Net\\(ResNet-34 encoder)};
-\node[note, above=0.6mm of unet] {training: zoom 0.6--1.6, colour,\\contrast and gamma changes};
-\node[note, below=0.6mm of unet] {test: batch-norm statistics\\re-estimated on each test set};
-\draw[arr] (0.55,0) -- (unet);
+% fundus photo (schematic)
+\fill[black!80] (0.45,0) circle (0.38);
+\fill[orange!75!red!70] (0.45,0) circle (0.35);
+\fill[yellow!65!orange] (0.56,0.03) circle (0.12);
+\fill[yellow!20] (0.57,0.04) circle (0.05);
+\node[sub] at (0.45,-0.6) {photo};
 
-% outlines
-\node[right=5mm of unet, minimum width=10mm, minimum height=10mm] (masks) {};
-\draw[blue!60!black, thick] (masks.center) ellipse (0.36 and 0.42);
-\draw[green!50!black, thick] ($(masks.center)+(0.02,0.02)$) ellipse (0.17 and 0.2);
-\node[note, below=4.5mm of masks.center] {disc and cup\\outlines};
-\draw[arr] (unet) -- ($(masks.center)-(0.42,0)$);
+% U-Net as encoder-decoder
+\fill[accent!12, draw=accent, line width=0.5pt] (1.25,0.42) -- (1.95,0.16) -- (1.95,-0.16) -- (1.25,-0.42) -- cycle;
+\fill[accent!12, draw=accent, line width=0.5pt] (2.15,0.16) -- (2.85,0.42) -- (2.85,-0.42) -- (2.15,-0.16) -- cycle;
+\foreach \y in {0.24,0,-0.24} \draw[accent!70, densely dashed, line width=0.3pt] (1.6,\y) -- (2.5,\y);
+\node[sub] at (2.05,-0.6) {U-Net};
+\node[tag] at (1.25,0.58) {1};
+\node[tag] at (2.85,0.58) {2};
+\draw[flow] (0.88,0) -- (1.2,0);
 
-\node[stepbox, right=6mm of masks, minimum width=17mm] (ratios) {3 cup-to-disc\\ratios\\{\tiny vertical, horizontal, area}};
-\draw[arr] ($(masks.center)+(0.42,0)$) -- (ratios);
-\node[stepbox, right=of ratios, minimum width=14mm] (lr) {logistic\\regression};
-\draw[arr] (ratios) -- (lr);
-\node[stepbox, right=of lr, minimum width=15mm] (score) {score\\$\geq 0.426$?};
-\draw[arr] (lr) -- (score);
-\node[note, right=1.5mm of score] {flag for\\eye exam};
+% disc and cup masks
+\draw[blue!60!black, line width=0.7pt] (3.6,0) ellipse (0.28 and 0.34);
+\draw[green!45!black, line width=0.7pt] (3.62,0.02) ellipse (0.12 and 0.15);
+\node[sub] at (3.6,-0.6) {disc, cup};
+\draw[flow] (2.9,0) -- (3.27,0);
 
-% ---- (b) the protocol ----
-\begin{scope}[yshift=-2.55cm]
-\node[anchor=west, font=\footnotesize\bfseries] at (-0.55,0.95) {(b) Evaluation protocol (every study)};
-\node[stepbox, minimum width=20mm] (dev) at (0.55,0) {CHAKSU train\\808 + val 200\\{\tiny patient-grouped split}};
-\node[stepbox, right=of dev, minimum width=22mm] (gate) {development check\\{\tiny train on Remidio,}\\{\tiny score Bosch + Forus}};
-\node[stepbox, right=7mm of gate, minimum width=19mm] (freeze) {freeze\\{\tiny commit + file hashes}};
-\node[test, right=of freeze, minimum width=23mm, yshift=4.6mm] (t1) {CHAKSU test {\tiny (same source)}};
-\node[test, right=of freeze, minimum width=23mm, yshift=-4.6mm] (t2) {PAPILA {\tiny (new hospital)}};
-\node[stepbox, right=of t1, yshift=-4.6mm, minimum width=17mm] (boot) {paired\\bootstrap\\{\tiny over patients}};
-\draw[arr] (dev) -- (gate);
-\draw[arr] (gate) -- node[note, above=-0.3mm] {pass} (freeze);
-\draw[arr] (freeze.east) -- (t1.west);
-\draw[arr] (freeze.east) -- (t2.west);
-\draw[arr] (t1.east) -- (boot);
-\draw[arr] (t2.east) -- (boot);
-\node[note, below=0.4mm of t2] {scored once};
-\node[note, below=0.4mm of gate] {fail: never tested};
+\node[box] (ratios) at (5.35,0) {cup-to-disc\\ratios};
+\node[box] (lr) at (7.55,0) {logistic\\regression};
+\node[box] (out) at (9.75,0) {score\\[-1pt]{\scriptsize refer if $\geq$\,0.426}};
+\draw[flow] (3.93,0) -- (ratios.west);
+\draw[flow] (ratios) -- (lr);
+\draw[flow] (lr) -- (out);
+
+\node[tag] at (0.12,-1.05) {1};
+\node[anchor=west, text=black!75, font=\sffamily\scriptsize] at (0.32,-1.05) {training: random zoom 0.6--1.6, colour, contrast and gamma changes};
+\node[tag] at (0.12,-1.5) {2};
+\node[anchor=west, text=black!75, font=\sffamily\scriptsize] at (0.32,-1.5) {testing: batch-norm statistics re-estimated on each test set's own photos};
+
+% ===================== (b) the protocol =====================
+\begin{scope}[yshift=-3.35cm]
+\node[panel] at (-0.05,1.0) {(b) Evaluation protocol};
+\node[box] (dev) at (0.9,0) {train on\\CHAKSU};
+\node[box] (gate) at (3.3,0) {development\\check};
+\node[box] (freeze) at (5.7,0) {freeze};
+\node[data] (t1) at (8.05,0.42) {CHAKSU test};
+\node[data] (t2) at (8.05,-0.42) {PAPILA};
+\node[box] (boot) at (10.35,0) {paired\\bootstrap};
+\draw[flow] (dev) -- (gate);
+\draw[flow] (gate) -- node[sub, above] {pass} (freeze);
+\draw[flow] (freeze.east) -- ++(0.3,0) |- (t1.west);
+\draw[flow] (freeze.east) -- ++(0.3,0) |- (t2.west);
+\draw[flow] (t1.east) -- ++(0.3,0) |- (boot.west);
+\draw[flow] (t2.east) -- ++(0.3,0) |- (boot.west);
+\draw[flow] (gate.south) -- ++(0,-0.35) node[sub, below] {fail: never tested};
+\node[sub] at (8.05,0.95) {scored once};
 \end{scope}
 \end{tikzpicture}

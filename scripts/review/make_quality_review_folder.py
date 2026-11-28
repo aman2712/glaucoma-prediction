@@ -1,6 +1,6 @@
 """Copy every quality-review overlay into one folder, so they can be flipped through in Finder.
 
-    python dev/make_quality_review_folder.py --out artifacts --dest ~/Desktop/quality_review
+    python scripts/review/make_quality_review_folder.py --out runs/prep --dest ~/Desktop/quality_review
 
 Then fill in reviewer, status and comment in quality_review.csv (or use fill_quality_review.py).
 """

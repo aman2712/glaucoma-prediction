@@ -21,7 +21,7 @@ on photos from a hospital and camera the model has never seen?
 | PAPILA (Spain, a different camera) | test, new hospital | 420 | 87 |
 
 The photos are not in this repository. You download them yourself (see
-[`data_pipeline/README.md`](data_pipeline/README.md)). The split is fixed in
+[`docs/data_preprocessing.md`](docs/data_preprocessing.md)). The split is fixed in
 [`splits/all.csv`](splits/all.csv). All photos of the same patient stay on the same side of
 the split, so the model is never tested on a person it trained on. PAPILA's labels were never
 used for training or for picking any setting.
@@ -107,7 +107,7 @@ src/glaucoma_project/
   family3_fusion_measurement/  ratio_inputs, score_blend, robust_blend, robust_segmentation, ratio_rescaling
 configs/                       settings for each experiment (YAML)
 splits/                        the fixed patient-level split
-data_pipeline/                 how the raw datasets are prepared and split
+scripts/                       prepares the raw datasets and makes the split
 docs/                          write-ups, experiment log, frozen records and result tables
 notebooks/                     one notebook per model, reading the saved results
 tests/                         unit tests, no patient data needed
@@ -120,11 +120,11 @@ You need Python 3.11 or newer. Training needs a GPU; the tests and the notebooks
 
 ```bash
 make setup                 # create .venv and install the project
-make test                  # 184 tests, no patient data needed
+make test                  # 195 tests, no patient data needed
 ```
 
 To use the real data, download CHAKSU and PAPILA and prepare them as described in
-[`data_pipeline/README.md`](data_pipeline/README.md). Then:
+[`docs/data_preprocessing.md`](docs/data_preprocessing.md). Then:
 
 ```bash
 make check_split           # your prepared data gives the committed split

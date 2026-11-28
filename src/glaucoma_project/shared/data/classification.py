@@ -152,7 +152,7 @@ def make_loader(rows, root, config, training=False):
 
 
 def letterbox(path):
-    """Pad a new photo to a black square and resize it, the same way data_pipeline/prepare_data.py
+    """Pad a new photo to a black square and resize it, the same way scripts/preparation.py
     prepares the classification photos."""
     with Image.open(path) as image:
         image = ImageOps.exif_transpose(image).convert("RGB")

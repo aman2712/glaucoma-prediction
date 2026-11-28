@@ -11,7 +11,7 @@ and does the classifier hold up on a different camera and hospital (PAPILA)?
 4. **Oracle** (reference only): the same classifier on measurements from expert masks. The gap to measurement_baseline is the cost of segmentation error.
 
 ## Data and splits
-The common split of record (`splits/`, shared with the image-only baseline): the data pipeline's frozen split (`data_pipeline/prepare_data.py`, seed 2440, see `data_pipeline/DATA_PREPROCESSING.md`) plus a precautionary grouping of possible repeat patients. Compared with the pipeline split it moves four images: two are quarantined (one CHAKSU train, one CHAKSU test) and two validation images move to training.
+The common split of record (`splits/`, shared with the image-only baseline): the data pipeline's frozen split (`scripts/prepare_data.py`, seed 2440, see [data_preprocessing.md](data_preprocessing.md)) plus a precautionary grouping of possible repeat patients. Compared with the pipeline split it moves four images: two are quarantined (one CHAKSU train, one CHAKSU test) and two validation images move to training.
 
 | Split | Role | Images (segmentation) |
 |---|---|---|

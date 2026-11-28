@@ -1,6 +1,6 @@
 """Copy each possible near-duplicate pair into its own folder, so they can be compared in Finder.
 
-    python dev/make_review_folders.py --out artifacts --dest ~/Desktop/duplicate_review
+    python scripts/review/make_review_folders.py --out runs/prep --dest ~/Desktop/duplicate_review
 """
 import argparse
 import shutil

@@ -2,7 +2,7 @@
 
 Only rows that had an overlay image to look at are changed.
 
-    python dev/fill_quality_review.py --out artifacts --reviewer "Yomna"
+    python scripts/review/fill_quality_review.py --out runs/prep --reviewer "Yomna"
 """
 import argparse
 from pathlib import Path

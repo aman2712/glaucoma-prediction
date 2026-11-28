@@ -1,6 +1,6 @@
 # Data Preprocessing and Splitting Documentation
 
-Record of what was done, what was found, why each decision was made, and how to reproduce it. The source files (`inventory_summary.json`,`preparation_summary.json`, `splits/split_summary.json`) are committed under `docs/pipeline_evidence/` and this document should be read alongside them.
+Record of what was done, what was found, why each decision was made, and how to reproduce it. The source files (`inventory_summary.json`,`preparation_summary.json`, `splits/split_summary.json`) are committed under [`pipeline_evidence/`](pipeline_evidence/) and this document should be read alongside them.
 
 ## 1. Data sources
 
@@ -34,7 +34,7 @@ The paper's Table 3 also reports the agreement between each expert and the
 STAPLE-fused ground truth (Se = 0.989, Sp = 0.999, Dice = 0.976 on average) —
 the highest agreement of the four fusion methods offered (mean, median,
 majority, STAPLE). This is the paper's own justification for treating STAPLE
-as the reference mask, which is why `config.json` sets
+as the reference mask, which is why `configs/data_preparation.json` sets
 `"chaksu_mask_reference": "STAPLE"` rather than an arbitrary choice.
 
 ### PAPILA (Kovalyk et al., 2022, *Scientific Data* 9:291, doi:10.1038/s41597-022-01388-1)
@@ -99,7 +99,7 @@ the complementary release's count in each case).
 Loads every image once: checks EXIF orientation, builds the binary mask
 (CHAKSU) or fills the polygon from expert coordinates (PAPILA), rejects masks
 where the cup extends outside the disc, computes oracle CDR/area measurements
-into `expert_measurements.csv` (kept separate from `load_images.py`'s inputs),
+into `expert_measurements.csv` (kept separate from `scripts/load_images.py`'s inputs),
 and produces the two resized/letterboxed image versions. Run:
 
 ```
@@ -188,7 +188,7 @@ Remidio camera.
 ### Manual review of the 26 candidates
 
 Every one of the 26 candidates was visually inspected (image pairs copied into
-labeled folders via `dev/make_review_folders.py` for side-by-side comparison). **Result: all 26 were marked `not_duplicate`.** Two of the 26
+labeled folders via `scripts/review/make_review_folders.py` for side-by-side comparison). **Result: all 26 were marked `not_duplicate`.** Two of the 26
 crossed the CHAKSU train/test release boundary
 (`Remidio_train_IMG_2452`↔`Remidio_test_IMG_3922`,
 `Remidio_train_IMG_2674`↔`Remidio_test_IMG_3816`); both were confirmed as different photos, so no images were quarantined for release overlap
@@ -220,8 +220,8 @@ back to a provisional split, three sources were checked directly:
    apparently the same person. Either way, `P<n>` functions as a genuine
    two-image patient identifier for this one release.
 
-`dev/extract_bosch_test_patients.py` extracts this mapping directly from the
-41 Bosch-test filenames (`patient_groups.csv`), producing real, filename-
+`scripts/review/extract_bosch_test_patients.py` extracts this mapping directly from the
+41 Bosch-test filenames (`splits/patient_groups.csv`), producing real, filename-
 derived patient identity for those 41 images. This is not an ID we created but rather it is read directly from information the dataset's own undocumented file-naming already
 contains.
 
@@ -234,7 +234,7 @@ false.
 
 The frozen split was produced with:
 ```
---patient-groups patient_groups.csv --allow-provisional --limitation-note "Patient identity recovered from filename for CHAKSU Bosch test-release images only (P##_ImageN naming, verified visually; confirmed absent from both the CHAKSU README and the paper). No patient identifier exists in the released data for CHAKSU Bosch train-release or for any Forus/Remidio images; these remain image-level, not patient-level, for this milestone."
+--patient-groups splits/patient_groups.csv --allow-provisional --limitation-note "Patient identity recovered from filename for CHAKSU Bosch test-release images only (P##_ImageN naming, verified visually; confirmed absent from both the CHAKSU README and the paper). No patient identifier exists in the released data for CHAKSU Bosch train-release or for any Forus/Remidio images; these remain image-level, not patient-level, for this milestone."
 ```
 `split_summary.json` records `"status": "PROVISIONAL"`,
 `"unknown_chaksu_patient_images": 1304` (= 1,345 − 41, confirming the Bosch
@@ -257,7 +257,7 @@ linkage was applied and nothing else was), and the limitation note verbatim.
 
 ## 6. Reproducibility
 
-- Deterministic given `config.json`'s `seed` (2440), used for the
+- Deterministic given the config's `seed` (2440), used for the
   validation-fraction search.
 - Every output is hashed into `split_summary.json`:
   `manifest_sha256`, `all_splits_sha256`, `duplicate_review_sha256`,
@@ -265,14 +265,23 @@ linkage was applied and nothing else was), and the limitation note verbatim.
   inputs that produced it.
 - `preparation_summary.json` records the exact Python/NumPy versions and a
   SHA-256 of `preparation.py` itself.
-- The commands to rebuild everything from the raw downloads are in
-  [README.md](README.md#run-it).
-- Unit tests (`data_pipeline/tests/test_preparation.py`, 11 tests) cover mask
+- To rebuild everything from the raw downloads, put them in `data/raw/` (the
+  folders are set in `configs/data_preparation.json`) and run the three steps.
+  The output goes to `runs/prep/`:
+  ```bash
+  python scripts/prepare_data.py inventory
+  python scripts/prepare_data.py prepare
+  # review runs/prep/near_duplicate_review.csv and quality_review.csv (§4)
+  python scripts/prepare_data.py split --patient-groups splits/patient_groups.csv \
+      --allow-provisional --limitation-note "<the note in §5>"
+  ```
+  The code is in `scripts/`: `inventory.py`, `preparation.py` and `splitting.py`
+  are the three steps, and `scripts/review/` has the helpers for the manual reviews.
+- Unit tests (`tests/test_preparation.py`, 11 tests) cover mask
   validation, measurement correctness, contour rasterization, letterboxing,
   label-string parsing, deterministic grouped splitting, transitive duplicate
   grouping, and the split-quarantine logic (external overlap, release
-  overlap, and the in-domain-test both-classes guard) — run with
-  `python3 -m unittest test_preparation -v` from `data_pipeline/tests/`.
+  overlap, and the in-domain-test both-classes guard). They run with `make test`.
 
 ## 7. Leakage and limitations
 

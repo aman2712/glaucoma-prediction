@@ -1,7 +1,7 @@
 {
-  "chaksu_train_root": "../Train",
-  "chaksu_test_root": "../Test",
-  "papila_root": "../PapilaDB-PAPILA-17f8fa7746adb20275b5b6a0d99dc9dfe3007e9f",
+  "chaksu_train_root": "../data/raw/Train",
+  "chaksu_test_root": "../data/raw/Test",
+  "papila_root": "../data/raw/PapilaDB-PAPILA-17f8fa7746adb20275b5b6a0d99dc9dfe3007e9f",
   "chaksu_mask_reference": "STAPLE",
   "papila_reference_expert": 1,
   "classification_size": 224,

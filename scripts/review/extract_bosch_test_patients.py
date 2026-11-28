@@ -4,7 +4,7 @@ CHAKSU's Bosch test-release photos are named P<patient>_Image<1 or 2>, so two ph
 same P number are the same patient. No other CHAKSU camera or release has this, so those
 photos are left out of the file.
 
-    python dev/extract_bosch_test_patients.py --out artifacts --write patient_groups.csv
+    python scripts/review/extract_bosch_test_patients.py --out runs/prep --write splits/patient_groups.csv
 """
 import argparse
 import csv

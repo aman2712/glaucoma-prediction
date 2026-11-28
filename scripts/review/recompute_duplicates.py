@@ -4,8 +4,8 @@ The hash ignores the black border every fundus photo has (it only looks at the c
 uses more bits and only compares photos from the same camera. The pairs it finds go into
 near_duplicate_review.csv for a person to decide on.
 
-    python dev/recompute_duplicates.py --out artifacts --histogram    look at the distances first
-    python dev/recompute_duplicates.py --out artifacts --threshold 8  then write the pairs
+    python scripts/review/recompute_duplicates.py --out runs/prep --histogram    look at the distances first
+    python scripts/review/recompute_duplicates.py --out runs/prep --threshold 8  then write the pairs
 """
 import argparse
 from collections import Counter, defaultdict

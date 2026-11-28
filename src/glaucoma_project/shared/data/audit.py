@@ -47,7 +47,7 @@ def check_files_exist(root):
         needed.append(root / "splits" / f"{name}_classification.csv")
     missing = [str(path) for path in needed if not path.is_file()]
     if missing:
-        raise FileNotFoundError("The prepared data is incomplete. Rebuild it with data_pipeline/prepare_data.py "
+        raise FileNotFoundError("The prepared data is incomplete. Rebuild it with scripts/prepare_data.py "
                                 "(don't recreate a split by hand). Missing:\n" + "\n".join(missing))
 
 

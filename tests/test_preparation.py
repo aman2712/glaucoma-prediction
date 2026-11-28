@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from inventory import chaksu_label, label_stem
 from pipeline_files import read_csv, write_csv
 from preparation import binary_mask, contour_mask, measurements, padded_resize

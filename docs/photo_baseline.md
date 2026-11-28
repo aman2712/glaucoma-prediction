@@ -15,7 +15,7 @@ Only the RGB photograph enters the model. Expert masks, measurements, expert vot
 All settings are in `configs/photo_baseline.yaml`; the code is in `src/glaucoma_project/baselines/image_model/`.
 
 ## Data and splits
-The model uses the pipeline's frozen split (`DATA_PREPROCESSING.md` in `data_pipeline/`) with one extra precaution, the **effective split** (`shared/data/effective_splits.py`). CHAKSU Bosch images named `P<number>_Image<n>` may show the same patient in different releases, which the pipeline cannot confirm. They are grouped by P-number and merged with the known groups. A group spanning releases is quarantined; a group spanning train and validation moves to train. The rule uses no image content and no model result.
+The model uses the pipeline's frozen split ([data_preprocessing.md](data_preprocessing.md)) with one extra precaution, the **effective split** (`shared/data/effective_splits.py`). CHAKSU Bosch images named `P<number>_Image<n>` may show the same patient in different releases, which the pipeline cannot confirm. They are grouped by P-number and merged with the known groups. A group spanning releases is quarantined; a group spanning train and validation moves to train. The rule uses no image content and no model result.
 
 This is the common split of record (`splits/`), also used by measurement_baseline. Compared with the pipeline's own split it moves four images: two are quarantined and two validation images move to training.
 

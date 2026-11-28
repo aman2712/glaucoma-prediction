@@ -63,6 +63,10 @@ photos standing in for a new camera. Three other fixes failed that check and wer
 PAPILA had been scored by earlier studies, though, so treat the gain as exploratory until new
 data confirms it.
 
+After the result was known, we retrained the same recipe with four more seeds. Each one beat
+measurement_baseline on PAPILA, but the average gain over all five is +0.066, so the frozen
+run's +0.092 is the high end.
+
 ## Calibration
 
 The score ranks photos usefully, but it is not the chance of glaucoma. On CHAKSU it overstates the
@@ -83,8 +87,9 @@ against 20%).
 
 ## Limits
 
-- One trained network (seed 2440). The intervals cover which test photos were sampled, not how
-  much retraining would change things.
+- One frozen network (seed 2440). We retrained the recipe afterwards with four more seeds: the
+  PAPILA gain held every time but averaged +0.066, not +0.092 (`docs/records/seed_check/`). The
+  intervals cover which test photos were sampled, not retraining.
 - Two hospitals, and only 50 and 85 glaucoma eyes in the test sets.
 - CHAKSU's label is an expert opinion that follows the cup size; PAPILA's is a clinical
   diagnosis. Part of the drop on PAPILA comes from that difference, not from the camera.

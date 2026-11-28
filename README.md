@@ -72,8 +72,9 @@ What we learned:
 
 - Both test sets had already been used by earlier experiments when robust_segmentation was
   designed. So the PAPILA gain is exploratory. A new, unseen dataset is needed to confirm it.
-- robust_segmentation is one trained network. The confidence interval doesn't cover what happens
-  with a different random seed.
+- The frozen robust_segmentation is one trained network. Retrained afterwards with four more seeds,
+  it beat measurement_baseline on PAPILA every time, but by less on average: +0.066 against the
+  frozen run's +0.092 (`docs/records/seed_check/`).
 - The score cutoff picked on CHAKSU doesn't suit PAPILA. On PAPILA, robust_segmentation catches
   51% of glaucoma eyes and clears 98% of healthy ones. A real screening program would need a cutoff
   tuned for its own population.
@@ -131,7 +132,7 @@ make predict CASE=papila_Topcon_RET004OD   # score one photo with the main model
 make failure_case          # the same for the model's worst PAPILA miss (explained in docs/results.md)
 ```
 
-The trained models are too large for the repository. The last three commands download them
+The trained models are too large for the repository. The last four commands download them
 from the GitHub release `model-weights-v1` the first time (`make weights` does only that) and check
 each file against its frozen record in `docs/records/frozen/`.
 

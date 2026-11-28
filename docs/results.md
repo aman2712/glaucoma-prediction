@@ -154,8 +154,17 @@ What the rest tells us:
   of PAPILA's glaucoma eyes with 98% specificity.
 
 The series made 8 test comparisons, both on test sets already used, so the PAPILA gain is
-exploratory. robust_segmentation was trained once (one seed), and its PAPILA AUC is even above the
-expert-outline reference (0.799), which we can't explain and don't read as better than experts.
+exploratory. Its PAPILA AUC is even above the expert-outline reference (0.799), which we can't
+explain and don't read as better than experts.
+
+**Seed check (post-hoc).** The frozen network is one training run, so after the result was known we
+retrained the same recipe with seeds 2441 to 2444, changing nothing else, and scored them the same
+way. PAPILA AUC per seed: 0.823 (frozen), 0.800, 0.812, 0.754, 0.799. Every seed beat
+measurement_baseline, four with the whole interval above zero; the mean gain is +0.066 against the
+frozen run's +0.092, so the frozen seed was the best of five. CHAKSU stayed level (0.931 to 0.941).
+PAPILA sensitivity at the development threshold varied from 0.21 to 0.55. The frozen model is still
+the seed 2440 network; the other four only test how much the seed matters. Table:
+[`records/seed_check/`](records/seed_check/).
 
 ## Indira's CNN study
 
@@ -275,6 +284,7 @@ part of screening, next to eye-pressure measurement and other tests, never the o
 | score_blend | [`score_blend.json`](records/frozen/score_blend.json) | [`records/score_blend/`](records/score_blend/) | 06 | `score_blend.yaml` |
 | shift studies | `records/frozen/<study>.json` | `records/<study>/` | 07 | `configs/<study>.yaml` |
 | Indira's CNN study | | [`records/anatomy_cnn/`](records/anatomy_cnn/) | 08 | `anatomy_cnn.yaml` |
+| Seed check (main model) | | [`records/seed_check/`](records/seed_check/) | | `robust_segmentation.yaml`, seeds changed |
 | Trust and errors (main model) | [`robust_segmentation.json`](records/frozen/robust_segmentation.json) | [`records/trust/`](records/trust/) | 09 | |
 
 `make measurement_baseline` and `make robust_segmentation` re-score the two main models and

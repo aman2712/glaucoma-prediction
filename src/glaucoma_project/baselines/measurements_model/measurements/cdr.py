@@ -1,10 +1,10 @@
-"""Optic disc and cup measurements from binary masks. All lengths and areas are in pixels."""
+"""Cup-to-disc ratios from disc and cup masks. Sizes are in pixels."""
 import numpy as np
 from scipy import ndimage
 
 
-def largest_component(mask: np.ndarray) -> np.ndarray:
-    """Keep only the biggest connected blob, removing stray predicted specks."""
+def largest_component(mask):
+    """Keep only the biggest connected blob, so small stray specks don't count."""
     labels, count = ndimage.label(mask)
     if count <= 1:
         return mask.astype(bool)
@@ -12,34 +12,37 @@ def largest_component(mask: np.ndarray) -> np.ndarray:
     return labels == (np.argmax(sizes) + 1)
 
 
-def _extent(mask: np.ndarray) -> tuple[int, int]:
-    """Vertical and horizontal extent (bounding-box height and width) of a mask."""
-    rows, cols = np.any(mask, axis=1), np.any(mask, axis=0)
-    if not rows.any():
+def height_and_width(mask):
+    """Height and width of the box around a mask (0, 0 if the mask is empty)."""
+    rows = np.flatnonzero(np.any(mask, axis=1))
+    cols = np.flatnonzero(np.any(mask, axis=0))
+    if len(rows) == 0:
         return 0, 0
-    top, bottom = np.flatnonzero(rows)[[0, -1]]
-    left, right = np.flatnonzero(cols)[[0, -1]]
-    return int(bottom - top + 1), int(right - left + 1)
+    return int(rows[-1] - rows[0] + 1), int(cols[-1] - cols[0] + 1)
 
 
-def _ratio(numerator: float, denominator: float) -> float:
-    return numerator / denominator if denominator > 0 else float("nan")
+def divide(top, bottom):
+    if bottom > 0:
+        return top / bottom
+    return float("nan")
 
 
-def measure(disc: np.ndarray, cup: np.ndarray) -> dict:
-    """Cup-to-disc ratios and sizes from 2-D disc and cup masks.
+def measure(disc, cup):
+    """The three ratios and the two areas.
 
-    vcdr/hcdr: cup extent divided by disc extent (vertical/horizontal).
-    area_cdr:  cup area divided by disc area.
-    Ratios are NaN when the disc mask is empty.
+    vcdr: cup height / disc height
+    hcdr: cup width / disc width
+    area_cdr: cup area / disc area
+    The ratios are NaN when no disc was found.
     """
-    disc, cup = largest_component(disc > 0), largest_component(cup > 0)
-    disc_height, disc_width = _extent(disc)
-    cup_height, cup_width = _extent(cup)
+    disc = largest_component(disc > 0)
+    cup = largest_component(cup > 0)
+    disc_height, disc_width = height_and_width(disc)
+    cup_height, cup_width = height_and_width(cup)
     return {
-        "vcdr": _ratio(cup_height, disc_height),
-        "hcdr": _ratio(cup_width, disc_width),
-        "area_cdr": _ratio(cup.sum(), disc.sum()),
+        "vcdr": divide(cup_height, disc_height),
+        "hcdr": divide(cup_width, disc_width),
+        "area_cdr": divide(cup.sum(), disc.sum()),
         "disc_area": int(disc.sum()),
         "cup_area": int(cup.sum()),
     }

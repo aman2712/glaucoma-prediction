@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 
 from glaucoma_project.baselines.measurements_model.classification.baseline import make_model
-from glaucoma_project.baselines.measurements_model.final_evaluation import _classification
+from glaucoma_project.baselines.measurements_model.final_evaluation import classification_tables
 
 CONFIG = {"features": ["vcdr", "hcdr", "area_cdr"], "n_bootstrap": 20, "seed": 0}
 
@@ -22,7 +22,7 @@ def test_classification_tables_cover_every_split_source_and_analysis():
     train = synthetic("train", "predicted", 200)
     frozen = {s: {"model": make_model(1).fit(train[CONFIG["features"]], train.binary_label), "threshold": 0.5}
               for s in ("predicted", "expert")}
-    table, scores = _classification(measurements, frozen, CONFIG)
+    table, scores = classification_tables(measurements, frozen, CONFIG)
     keys = set(zip(table.split, table.source, table.analysis))
     assert ("external_test", "predicted", "suspects counted as glaucoma") in keys
     assert ("in_domain_test", "vcdr only (no model)", "main") in keys

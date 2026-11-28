@@ -23,7 +23,4 @@ Every number in the report comes from `docs/records/` (see `docs/results.md`).
 
 ## Before submission
 
-Search `main.tex` for `TO DO`:
-- each member checks and signs the contribution statement (Appendix A),
-- each student writes their own AI-use log (Appendix B),
-- the team reads every reference and confirms it says what the text claims.
+The team reads every reference and confirms it says what the text claims.

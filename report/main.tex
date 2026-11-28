@@ -8,7 +8,6 @@
 \newcommand{\Chaksu}{CHAKSU}
 \newcommand{\study}[1]{\textit{#1}}
 \emergencystretch=1.5em
-\newcommand{\todo}[1]{\textbf{[TO DO: #1]}}
 \begin{document}
 \title{Measuring the Optic Disc and Cup for Glaucoma Prescreening: Controlled Comparisons and a Test at a New Hospital}
 \titlerunning{Disc and Cup Measurement for Glaucoma Prescreening}
@@ -213,44 +212,9 @@ Measuring the disc and cup beat a whole-photo network on the hospital it was tra
 
 \clearpage
 \appendix
-\section{Contribution Statement (draft)}\label{app:contrib}
-\todo{Each member checks their own row against their commits, edits it, and signs below. This draft was assembled from the Git history and the experiment log.}
-
-\noindent\begin{tabularx}{\linewidth}{@{}p{2.4cm}X@{}}\toprule
-Member & Technical work\\\midrule
-Yomna Elnikety & Data pipeline: dataset inventory, preparation and the frozen split (\texttt{scripts/prepare\_data.py}, \texttt{inventory.py}, \texttt{preparation.py}, \texttt{splitting.py}); near-duplicate detection; patient linkage for the \Chaksu{} Bosch test release; mask quality review; unit tests for masks, measurements and the split; the data documentation. \todo{report sections written}\\
-Indira Duisembayeva & photo\_baseline (ResNet-18 training, held-out evaluation, uncertainty and limits); the photo-model study (six variants, efficientnet\_resplit, efficientnet\_test) and its cluster jobs; code review and merges. \todo{report sections written}\\
-Md Aman Khan & Dataset checks; measurement\_baseline (U-Net, measurements, classifier, freezing and one-shot evaluation); the common split; ratio\_inputs, score\_blend and the seven shift studies including robust\_segmentation; cluster setup; repository restructuring, demo commands and the trust analysis. \todo{report sections written}\\\bottomrule
-\end{tabularx}
-
-\medskip
-\noindent\begin{tabular}{@{}lll@{}}
-Yomna Elnikety & \rule{4cm}{0.4pt} & Date \rule{2cm}{0.4pt}\\[3mm]
-Indira Duisembayeva & \rule{4cm}{0.4pt} & Date \rule{2cm}{0.4pt}\\[3mm]
-Md Aman Khan & \rule{4cm}{0.4pt} & Date \rule{2cm}{0.4pt}
-\end{tabular}
-
-\section{AI-Use Logs (drafts)}\label{app:ai}
-Each student keeps their own log with the course's fields: tool, date and stage, purpose, what was used, what the student did with it, and how it was checked. \todo{Each student writes and checks their own entries. The entries below are a starting draft, not final.}
-
-\subsection*{Md Aman Khan \todo{complete with earlier entries and check}}
-{\small
-\begin{enumerate}
-\item \textbf{Claude Code, 28 Nov, repository clean-up.} Purpose: make the code consistent and readable. Used: refactoring of the data pipeline and dataset checks, file moves, plain-language docs. Action: reviewed each change and kept or rejected it. Checked: old and new code run side by side on the real data with byte-identical outputs; 213 unit tests pass.
-\item \textbf{Claude Code, 28 Nov, trust analysis and demo.} Purpose: error analysis and a one-command demo. Used: code for the trust tables, the single-case and failure-case commands, and the model-weights release. Action: chose the analyses and read the code. Checked: per-photo scores match the frozen run exactly; fresh-clone test; unit tests.
-\item \textbf{Claude Code, 28 Nov, seed check.} Purpose: test whether the main gain depends on one seed. Used: a driver script and cluster job that call the unchanged training code with seeds 2441--2444. Action: decided to run it and reviewed the results. Checked: same code and settings as the frozen run; split hash checked on the cluster.
-\item \textbf{Claude Code, 28 Nov, this report.} Purpose: restructure the team draft for the final report. Used: rewritten sections, Fig.~1--3, new references. Action: \todo{what you changed or rejected}. Checked: every number against \path{docs/records/}; \todo{each new reference read and checked}.
-\item \todo{earlier entries: proposal, baselines, studies}
-\end{enumerate}}
-
-\subsection*{Yomna Elnikety \todo{fill in}}
-\begin{enumerate}\item \todo{tool, date and stage; purpose; what was used; what you did with it; how you checked it}\end{enumerate}
-
-\subsection*{Indira Duisembayeva \todo{fill in}}
-\begin{enumerate}\item \todo{tool, date and stage; purpose; what was used; what you did with it; how you checked it}\end{enumerate}
-
 \section{Reproducibility Notes}\label{app:repro}
 Code: \url{https://github.com/aman2712/glaucoma-prediction}, tag \texttt{defense}. The datasets must be downloaded separately (\path{docs/data.md}); trained weights are in the release \texttt{model-weights-v1} and are checked against the hashes in the frozen records.
+The signed contribution statement is in \path{docs/contribution_statement.md} and each student's AI-use log in \path{docs/ai_use/}.
 \begin{itemize}
 \item \textbf{Set up:} \texttt{make setup}, then prepare the data and run \texttt{make check\_split}.
 \item \textbf{Re-score:} \texttt{make} \path{measurement_baseline} gives 0.943 and 0.731; \texttt{make} \path{robust_segmentation} gives 0.932 and 0.823 in about 2 minutes on a laptop. Both download the weights first.

@@ -7,7 +7,8 @@ help:
 	@echo "make test                  run the tests (no patient data needed)"
 	@echo "make check_split           check your prepared data gives the committed split"
 	@echo "make measurement_baseline  re-score measurement_baseline on both test sets (a few minutes)"
-	@echo "make robust_segmentation   re-score robust_segmentation on both test sets (on the cluster)"
+	@echo "make robust_segmentation   re-score robust_segmentation on both test sets (about 2 minutes)"
+	@echo "make predict CASE=<id>     score one photo with the main model and save a picture of its outlines"
 
 setup:
 	python3 -m venv .venv
@@ -27,4 +28,8 @@ robust_segmentation:
 	$(PYTHON) -m glaucoma_project.family3_fusion_measurement.robust_final configs/robust_segmentation.yaml score \
 		--out runs/reproduce/robust_segmentation_$$(date +%Y%m%d_%H%M%S)
 
-.PHONY: help setup test check_split measurement_baseline robust_segmentation
+predict:
+	@test -n "$(CASE)" || { echo "Usage: make predict CASE=<image_id from splits/all.csv>"; exit 1; }
+	$(PYTHON) -m glaucoma_project.family3_fusion_measurement.predict_case $(CASE)
+
+.PHONY: help setup test check_split measurement_baseline robust_segmentation predict

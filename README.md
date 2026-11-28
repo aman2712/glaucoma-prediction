@@ -113,7 +113,7 @@ You need Python 3.11 or newer. Training needs a GPU; the tests and the notebooks
 
 ```bash
 make setup                 # create .venv and install the project
-make test                  # 201 tests, no patient data needed
+make test                  # 207 tests, no patient data needed
 ```
 
 To use the real data, download CHAKSU and PAPILA and prepare them as described in
@@ -122,8 +122,13 @@ To use the real data, download CHAKSU and PAPILA and prepare them as described i
 ```bash
 make check_split           # your prepared data gives the committed split
 make measurement_baseline  # re-score measurement_baseline on both test sets: AUC 0.943 and 0.731 (a few minutes)
-make robust_segmentation   # re-score robust_segmentation on both test sets: AUC 0.932 and 0.823 (on the cluster)
+make robust_segmentation   # re-score robust_segmentation on both test sets: AUC 0.932 and 0.823 (about 2 minutes)
+make predict CASE=papila_Topcon_RET004OD   # score one photo with the main model; prints the decision
+                                           # and saves runs/demo/<case>.png with the outlines
 ```
+
+The trained weights are not in the repository. The last three commands need them in `runs/`
+(the paths are in each model's record in `docs/records/frozen/`).
 
 The notebooks in `notebooks/` walk through each model with its saved results. Training jobs for the
 cluster are in `hpc/`, one script per experiment.

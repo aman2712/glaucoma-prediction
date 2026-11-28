@@ -80,6 +80,9 @@ What we learned:
 - We only have two datasets, both small (51 and 87 glaucoma eyes in the test sets). The models
   were never tested in a clinic.
 
+[`MODEL_CARD.md`](MODEL_CARD.md) sums up the main model on one page: what it's for, its results,
+calibration and known failures.
+
 ## Everything we tried
 
 [`docs/experiment_log.md`](docs/experiment_log.md) lists all 31 experiments, including the

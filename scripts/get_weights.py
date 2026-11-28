@@ -8,8 +8,8 @@ is the exact file the results were produced with. Files already in place are not
 """
 import hashlib
 import json
+import subprocess
 import sys
-import urllib.request
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -48,11 +48,14 @@ def sha256(path):
 
 
 def download(asset, target):
-    """Download into a temporary file first, so a broken download never looks finished."""
+    """Download with curl, which uses the computer's own web certificates (Python's own
+    downloader often can't on macOS). Into a temporary file first, so a broken download never
+    looks finished."""
     target.parent.mkdir(parents=True, exist_ok=True)
     partial = target.with_name(target.name + ".part")
     print(f"  downloading {asset}", flush=True)
-    urllib.request.urlretrieve(RELEASE_URL + asset, partial)
+    subprocess.run(["curl", "--fail", "--location", "--retry", "3", "--progress-bar",
+                    "--output", str(partial), RELEASE_URL + asset], check=True)
     partial.replace(target)
 
 

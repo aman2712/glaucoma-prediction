@@ -127,8 +127,9 @@ make predict CASE=papila_Topcon_RET004OD   # score one photo with the main model
                                            # and saves runs/demo/<case>.png with the outlines
 ```
 
-The trained weights are not in the repository. The last three commands need them in `runs/`
-(the paths are in each model's record in `docs/records/frozen/`).
+The trained models are too large for the repository. The last three commands download them
+from the GitHub release `model-weights-v1` the first time (`make weights` does only that) and check
+each file against its frozen record in `docs/records/frozen/`.
 
 The notebooks in `notebooks/` walk through each model with its saved results. Training jobs for the
 cluster are in `hpc/`, one script per experiment.

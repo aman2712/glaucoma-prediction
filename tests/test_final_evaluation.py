@@ -1,8 +1,8 @@
 import numpy as np
 import pandas as pd
 
-from glaucoma_project.classification.baseline import make_model
-from glaucoma_project.final_evaluation import _classification
+from glaucoma_project.baselines.measurements_model.classification.baseline import make_model
+from glaucoma_project.baselines.measurements_model.final_evaluation import _classification
 
 CONFIG = {"features": ["vcdr", "hcdr", "area_cdr"], "n_bootstrap": 20, "seed": 0}
 

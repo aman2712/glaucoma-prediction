@@ -4,7 +4,7 @@ import pytest
 import torch
 from torch import nn
 
-from glaucoma_project.segmentation import robust_final as rf
+from glaucoma_project.family3_fusion_measurement import robust_final as rf
 
 from test_robust_segmentation import SIZE, write_rows
 

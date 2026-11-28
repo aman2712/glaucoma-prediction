@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from glaucoma_project.data.common_split import build_common_split, check_common_split
+from glaucoma_project.shared.data.common_split import build_common_split, check_common_split
 
 
 def test_builds_the_split_of_record_with_counts_and_moved_images(export, tmp_path):

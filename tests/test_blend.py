@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from glaucoma_project.combined_model.blend import (FEATURES, blend_logits, choose_regularisation, development_diagnostic,
+from glaucoma_project.family3_fusion_measurement.blend import (FEATURES, blend_logits, choose_regularisation, development_diagnostic,
                                                    development_table, fit_blend)
 
 C_GRID = [0.01, 1, 100]

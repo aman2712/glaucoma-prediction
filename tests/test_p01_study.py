@@ -6,12 +6,12 @@ import pytest
 import torch
 import yaml
 
-from glaucoma_project.combined_model import study as study_module
-from glaucoma_project.combined_model.analysis import analyse, ensemble
-from glaucoma_project.combined_model.study import run_names, score_test_sets
-from glaucoma_project.freeze import sha256_file
-from glaucoma_project.image_model.develop import develop
-from glaucoma_project.runtime import git_commit
+from glaucoma_project.family3_fusion_measurement import study as study_module
+from glaucoma_project.shared.analysis import analyse, ensemble
+from glaucoma_project.family3_fusion_measurement.study import run_names, score_test_sets
+from glaucoma_project.shared.freeze import sha256_file
+from glaucoma_project.baselines.image_model.develop import develop
+from glaucoma_project.shared.runtime import git_commit
 
 pytestmark = pytest.mark.filterwarnings("ignore:Software test only")
 torch.set_num_threads(2)

@@ -15,6 +15,6 @@ source /apps/local/anaconda3/conda_init.sh
 conda activate glaucoma
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
 
-read -r ARM SEED < <(python -m glaucoma_project.combined_model.variant_study "$STUDY" gate-job "$SLURM_ARRAY_TASK_ID")
+read -r ARM SEED < <(python -m glaucoma_project.family1_image_classifier.variant_study "$STUDY" gate-job "$SLURM_ARRAY_TASK_ID")
 echo "commit $(git rev-parse HEAD) | $STUDY | gate $ARM seed $SEED | $(hostname)"
-python -m glaucoma_project.combined_model.multitask_study "$STUDY" gate-run --seed "$SEED"
+python -m glaucoma_project.family2_anatomy_guided.multitask_study "$STUDY" gate-run --seed "$SEED"

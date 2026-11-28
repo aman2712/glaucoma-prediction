@@ -4,7 +4,7 @@ import pytest
 import torch
 from PIL import Image
 
-from glaucoma_project.data.classification import FundusDataset, IMAGE_SIZE, make_transform, segmentation_photo_path
+from glaucoma_project.shared.data.classification import FundusDataset, IMAGE_SIZE, make_transform, segmentation_photo_path
 
 SIZE = 512
 

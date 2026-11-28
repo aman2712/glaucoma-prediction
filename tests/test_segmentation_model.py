@@ -1,8 +1,8 @@
 import torch
 
-from glaucoma_project.evaluation.metrics import dice, iou
-from glaucoma_project.segmentation import DiscCupUNet
-from glaucoma_project.segmentation.losses import DiceBCELoss
+from glaucoma_project.shared.evaluation.metrics import dice, iou
+from glaucoma_project.baselines.measurements_model.segmentation import DiscCupUNet
+from glaucoma_project.baselines.measurements_model.segmentation.losses import DiceBCELoss
 
 
 def test_model_output_shape():

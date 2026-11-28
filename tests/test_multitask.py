@@ -8,10 +8,10 @@ import yaml
 from PIL import Image
 from torch.utils.data import DataLoader
 
-from glaucoma_project.combined_model import multitask_study as ms
-from glaucoma_project.data.segmentation import PhotographDataset, SegmentationDataset
-from glaucoma_project.segmentation import multitask as mt
-from glaucoma_project.segmentation.model import DiscCupUNet
+from glaucoma_project.family2_anatomy_guided import multitask_study as ms
+from glaucoma_project.shared.data.segmentation import PhotographDataset, SegmentationDataset
+from glaucoma_project.family2_anatomy_guided import multitask as mt
+from glaucoma_project.baselines.measurements_model.segmentation.model import DiscCupUNet
 
 from test_robust_segmentation import SIZE, write_rows
 

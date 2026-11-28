@@ -7,12 +7,12 @@ import pytest
 import torch
 from PIL import Image
 
-from glaucoma_project.image_model import final
-from glaucoma_project.image_model.develop import develop
-from glaucoma_project.image_model.engine import set_training_mode
-from glaucoma_project.image_model.model import ARCHITECTURES, build_model, head_parameters
-from glaucoma_project.image_model.predict import attach_metadata, operating_threshold, score_photo
-from glaucoma_project.image_model.report import evaluation_tables
+from glaucoma_project.baselines.image_model import final
+from glaucoma_project.baselines.image_model.develop import develop
+from glaucoma_project.baselines.image_model.engine import set_training_mode
+from glaucoma_project.baselines.image_model.model import ARCHITECTURES, build_model, head_parameters
+from glaucoma_project.baselines.image_model.predict import attach_metadata, operating_threshold, score_photo
+from glaucoma_project.baselines.image_model.report import evaluation_tables
 
 pytestmark = pytest.mark.filterwarnings("ignore:Software test only")
 torch.set_num_threads(2)
@@ -48,7 +48,7 @@ def test_batchnorm_statistics_stay_fixed_while_weights_still_learn():
 
 
 def test_predictions_are_joined_by_id_and_label_disagreement_is_caught(export):
-    from glaucoma_project.data.effective_splits import effective_split
+    from glaucoma_project.shared.data.effective_splits import effective_split
     rows = effective_split(export[1])[1]["validation"]
     shuffled = pd.DataFrame({"image_id": rows.image_id, "label": rows.binary_label, "probability": 0.5}).iloc[::-1]
     assert len(attach_metadata(shuffled, rows)) == len(rows)

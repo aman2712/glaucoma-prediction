@@ -2,11 +2,11 @@ import pandas as pd
 import pytest
 import torch
 
-from glaucoma_project.combined_model.crossfit import (fold_assignments, held_out_logits, train_fold_models,
+from glaucoma_project.family3_fusion_measurement.crossfit import (fold_assignments, held_out_logits, train_fold_models,
                                                        training_rows)
-from glaucoma_project.data.common_split import load_common_split
-from glaucoma_project.image_model import train as train_module
-from glaucoma_project.image_model.train import train_for_epochs
+from glaucoma_project.shared.data.common_split import load_common_split
+from glaucoma_project.baselines.image_model import train as train_module
+from glaucoma_project.baselines.image_model.train import train_for_epochs
 
 pytestmark = pytest.mark.filterwarnings("ignore:Software test only")
 torch.set_num_threads(2)

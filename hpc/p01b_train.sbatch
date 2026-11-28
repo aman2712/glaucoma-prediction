@@ -14,6 +14,6 @@ source /apps/local/anaconda3/conda_init.sh
 conda activate glaucoma
 export CUBLAS_WORKSPACE_CONFIG=:4096:8   # reproducible GPU matrix kernels
 
-SEED=$(python -m glaucoma_project.combined_model.blend_study job "$SLURM_ARRAY_TASK_ID")
+SEED=$(python -m glaucoma_project.family3_fusion_measurement.blend_study job "$SLURM_ARRAY_TASK_ID")
 echo "commit $(git rev-parse HEAD) | seed $SEED | $(hostname)"
-python -m glaucoma_project.combined_model.blend_study train --seed "$SEED"
+python -m glaucoma_project.family3_fusion_measurement.blend_study train --seed "$SEED"

@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from glaucoma_project.classification.baseline import run_baseline
-from glaucoma_project.evaluation.classification import (
+from glaucoma_project.baselines.measurements_model.classification.baseline import run_baseline
+from glaucoma_project.shared.evaluation.classification import (
     classification_metrics, evaluate, sensitivity_at_specificity, youden_threshold)
 
 

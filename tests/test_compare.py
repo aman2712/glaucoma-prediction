@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from glaucoma_project.evaluation.compare import paired_auc_difference
+from glaucoma_project.shared.evaluation.compare import paired_auc_difference
 
 Y = np.array([0, 0, 0, 1, 1, 1] * 10)
 GROUPS = np.arange(60)

@@ -1,7 +1,7 @@
 import pytest
 
-from glaucoma_project.data.audit import audit_export
-from glaucoma_project.files import read_table
+from glaucoma_project.shared.data.audit import audit_export
+from glaucoma_project.shared.files import read_table
 
 
 def test_valid_export_passes(export):

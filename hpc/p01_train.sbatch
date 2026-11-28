@@ -15,9 +15,9 @@ source /apps/local/anaconda3/conda_init.sh
 conda activate glaucoma
 export CUBLAS_WORKSPACE_CONFIG=:4096:8   # reproducible GPU matrix kernels
 
-read -r CONFIG SEED < <(python -m glaucoma_project.combined_model.study job "$SLURM_ARRAY_TASK_ID")
+read -r CONFIG SEED < <(python -m glaucoma_project.family3_fusion_measurement.study job "$SLURM_ARRAY_TASK_ID")
 MEASUREMENTS=()
 grep -q measurement_columns "$CONFIG" && MEASUREMENTS=(--measurements runs/p01/measurements.csv)
 echo "commit $(git rev-parse HEAD) | $CONFIG | seed $SEED | $(hostname)"
-python -m glaucoma_project.image_model.develop --config "$CONFIG" --seed "$SEED" \
+python -m glaucoma_project.baselines.image_model.develop --config "$CONFIG" --seed "$SEED" \
     --runs-dir runs/p01 "${MEASUREMENTS[@]}"

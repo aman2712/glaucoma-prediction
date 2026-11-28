@@ -15,5 +15,5 @@ conda activate glaucoma
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
 
 echo "commit $(git rev-parse HEAD) | $STUDY | $(hostname)"
-python -m glaucoma_project.segmentation.robust_final "$STUDY" train
-python -m glaucoma_project.segmentation.robust_final "$STUDY" fit-classifier
+python -m glaucoma_project.family3_fusion_measurement.robust_final "$STUDY" train
+python -m glaucoma_project.family3_fusion_measurement.robust_final "$STUDY" fit-classifier

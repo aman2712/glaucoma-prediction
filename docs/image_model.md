@@ -12,10 +12,10 @@ Only the RGB photograph enters the model. Expert masks, measurements, expert vot
 - **Model choice:** the fine-tuning epoch with the best validation AUROC (ties broken by validation loss).
 - **Threshold:** the highest-specificity threshold that reaches 90% sensitivity on CHAKSU validation. The score is an uncalibrated suspicion score, not a clinical probability.
 
-All settings are in `configs/image_model.yaml`; the code is in `src/glaucoma_project/image_model/`.
+All settings are in `configs/image_model.yaml`; the code is in `src/glaucoma_project/baselines/image_model/`.
 
 ## Data and splits
-The model uses the pipeline's frozen split (`DATA_PREPROCESSING.md` in `data_pipeline/`) with one extra precaution, the **effective split** (`data/effective_splits.py`). CHAKSU Bosch images named `P<number>_Image<n>` may show the same patient in different releases, which the pipeline cannot confirm. They are grouped by P-number and merged with the known groups. A group spanning releases is quarantined; a group spanning train and validation moves to train. The rule uses no image content and no model result.
+The model uses the pipeline's frozen split (`DATA_PREPROCESSING.md` in `data_pipeline/`) with one extra precaution, the **effective split** (`shared/data/effective_splits.py`). CHAKSU Bosch images named `P<number>_Image<n>` may show the same patient in different releases, which the pipeline cannot confirm. They are grouped by P-number and merged with the known groups. A group spanning releases is quarantined; a group spanning train and validation moves to train. The rule uses no image content and no model result.
 
 This is the common split of record (`splits/`), also used by Baseline A. Compared with the pipeline's own split it moves four images: two are quarantined and two validation images move to training.
 
@@ -28,11 +28,11 @@ This is the common split of record (`splits/`), also used by Baseline A. Compare
 
 CHAKSU positives are expert-majority **glaucoma suspect** labels, not confirmed diagnoses. PAPILA uses clinical labels and excludes its 68 suspect images. This difference limits cross-dataset interpretation. Known groups and duplicates never cross splits, but unknown CHAKSU patient linkage means the results cannot be called strictly patient-disjoint.
 
-Before reading any image, `data/audit.py` checks that the export is complete and unaltered (hashes), that each split file equals the eligible rows of `all.csv`, that datasets and labels are as expected, and that no known patient, pixel hash or group crosses splits.
+Before reading any image, `shared/data/audit.py` checks that the export is complete and unaltered (hashes), that each split file equals the eligible rows of `all.csv`, that datasets and labels are as expected, and that no known patient, pixel hash or group crosses splits.
 
 ## Evaluation protocol
-- Development (`image_model/develop`) reads only train and validation images.
-- `image_model/final` freezes the checkpoint, common split and threshold (SHA-256 in `frozen_protocol.json`), checks them again, then evaluates CHAKSU test and PAPILA **once**. It refuses to run twice and refuses a changed checkpoint.
+- Development (`baselines/image_model/develop`) reads only train and validation images.
+- `baselines/image_model/final` freezes the checkpoint, common split and threshold (SHA-256 in `frozen_protocol.json`), checks them again, then evaluates CHAKSU test and PAPILA **once**. It refuses to run twice and refuses a changed checkpoint.
 - 95% confidence intervals come from 1,000 bootstrap resamples of whole patient groups (314 CHAKSU and 210 PAPILA groups). They describe sampling noise for this checkpoint and threshold, not variation from retraining, and cannot account for unrecorded patient overlap.
 - CHAKSU and PAPILA are reported separately and never pooled.
 - Saved evidence for the recorded run is in `docs/image_model_evidence/`.
@@ -69,9 +69,9 @@ Sources: `validation_metrics.csv` and `final_evaluation/*_confidence_intervals.c
 
 ## Reproduction
 ```bash
-python -m glaucoma_project.image_model.develop                 # audit, train, validation report -> runs/image_model/<run_name>
-python -m glaucoma_project.image_model.final --run-dir runs/image_model/resnet18 --check-only
-python -m glaucoma_project.image_model.final --run-dir runs/image_model/resnet18   # freeze + one-shot test evaluation
+python -m glaucoma_project.baselines.image_model.develop                 # audit, train, validation report -> runs/image_model/<run_name>
+python -m glaucoma_project.baselines.image_model.final --run-dir runs/image_model/resnet18 --check-only
+python -m glaucoma_project.baselines.image_model.final --run-dir runs/image_model/resnet18   # freeze + one-shot test evaluation
 ```
 Each run needs a new `run_name` in the config. On a GPU cluster set `CUBLAS_WORKSPACE_CONFIG=:4096:8` for deterministic kernels. Exact replication across devices and library versions is not guaranteed.
 

@@ -97,15 +97,22 @@ next step. The write-ups give the details:
 ## Repository layout
 
 ```
-src/glaucoma_project/   all the code: data, segmentation, measurements, classifiers, evaluation
-configs/                settings for each experiment (YAML)
-splits/                 the fixed patient-level split
-data_pipeline/          how the raw datasets are prepared and split
-docs/                   write-ups, experiment log, frozen records and result tables
-notebooks/              one notebook per model, reading the saved results
-tests/                  unit tests, no patient data needed
-hpc/                    job scripts for the university GPU cluster
-hpc_experiments/        Indira's photo-network study (own scripts and results)
+src/glaucoma_project/
+  shared/                      data loading, evaluation, freezing, run records
+  baselines/
+    measurements_model/        Baseline A: U-Net outlines, cup-to-disc ratios, classifier
+    image_model/               Baseline B: whole-photo CNN
+  family1_image_classifier/    input and backbone variants of the photo model (X2-X4)
+  family2_anatomy_guided/      one network that outlines and classifies (X6)
+  family3_fusion_measurement/  fusion (P01, P01b, X7), robust measurements (X5), rescaling (X1)
+configs/                       settings for each experiment (YAML)
+splits/                        the fixed patient-level split
+data_pipeline/                 how the raw datasets are prepared and split
+docs/                          write-ups, experiment log, frozen records and result tables
+notebooks/                     one notebook per model, reading the saved results
+tests/                         unit tests, no patient data needed
+hpc/                           job scripts for the university GPU cluster
+hpc_experiments/               Indira's photo-network study (own scripts and results)
 ```
 
 ## Run it
@@ -123,17 +130,17 @@ To rebuild the results, download CHAKSU and PAPILA and prepare them as described
 fixed split:
 
 ```bash
-python -m glaucoma_project.data.common_split --check
+python -m glaucoma_project.shared.data.common_split --check
 ```
 
 The commands for each experiment are in [`hpc/README.md`](hpc/README.md). For the main method
 (X5), run the steps in this order:
 
 ```bash
-python -m glaucoma_project.segmentation.robust_final configs/x5.yaml train
-python -m glaucoma_project.segmentation.robust_final configs/x5.yaml fit-classifier
-python -m glaucoma_project.segmentation.robust_final configs/x5.yaml freeze
-python -m glaucoma_project.segmentation.robust_final configs/x5.yaml score --out runs/x5/test
+python -m glaucoma_project.family3_fusion_measurement.robust_final configs/x5.yaml train
+python -m glaucoma_project.family3_fusion_measurement.robust_final configs/x5.yaml fit-classifier
+python -m glaucoma_project.family3_fusion_measurement.robust_final configs/x5.yaml freeze
+python -m glaucoma_project.family3_fusion_measurement.robust_final configs/x5.yaml score --out runs/x5/test
 ```
 
 Every run saves its settings, code version and results in its own folder under `runs/`. Before

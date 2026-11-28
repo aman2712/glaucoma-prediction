@@ -38,7 +38,7 @@ Source: `docs/p01_evidence/` (`primary.csv`, `secondary.csv`, `per_seed.csv`, `a
 - The ratios of training images come from images the U-Net learned from, so they are slightly cleaner than on new images.
 - Intervals describe sampling of test images; the seed spread is reported separately.
 - A first scoring attempt failed on a software bug before any metric was computed; the runs were frozen again after the fix (experiment log, E13).
-- Later work (P01b) extended shared modules (`image_model/train.py`, `runtime.py`), so the code check of `docs/frozen_p01.json` (`freeze.verify`) passes only at its frozen commit `02becaa`. The hashes of the checkpoints and inputs (`freeze.verify_files`) still pass and are what the results rely on.
+- Later work (P01b) extended shared modules (`image_model/train.py`, `runtime.py`, now `baselines/image_model/train.py` and `shared/runtime.py`), so the code check of `docs/frozen_p01.json` (`freeze.verify`) passes only at its frozen commit `02becaa`. The hashes of the checkpoints and inputs (`freeze.verify_files`) still pass and are what the results rely on.
 
 ## Two-step blend (P01b)
 Design fixed before any model was trained (`docs/experiment_log.md`, "P01b design"; result E14). Five grouped folds of the 1,008 development images; for each of 5 seeds, 5 ResNet-18 networks (10 epochs, the P01 image-only recipe) each score the fold they did not train on. The out-of-fold image score is the mean logit over the seeds. A logistic regression (the Baseline A routine, C = 1.0 by grouped cross-validation) then combines that score with the three ratios. Test images get the mean logit of all 25 networks. Frozen at commit 31fd3c8 (`docs/frozen_p01b.json`), test sets scored once.

@@ -2,9 +2,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from glaucoma_project.evaluation.metrics import agreement
-from glaucoma_project.measurements import measure
-from glaucoma_project.measurements.cdr import largest_component
+from glaucoma_project.shared.evaluation.metrics import agreement
+from glaucoma_project.baselines.measurements_model.measurements import measure
+from glaucoma_project.baselines.measurements_model.measurements.cdr import largest_component
 
 
 def rectangle(top, bottom, left, right, size=100):

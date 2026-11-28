@@ -2,7 +2,7 @@ import json
 
 import numpy as np
 
-from glaucoma_project.files import read_table, write_json
+from glaucoma_project.shared.files import read_table, write_json
 
 
 def test_write_json_turns_undefined_numbers_into_null(tmp_path):

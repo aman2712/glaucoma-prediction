@@ -2,9 +2,9 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from glaucoma_project.data.classification import (IMAGENET_MEAN, IMAGENET_STD, FundusDataset, check_images,
+from glaucoma_project.shared.data.classification import (IMAGENET_MEAN, IMAGENET_STD, FundusDataset, check_images,
                                                   image_path, letterbox, make_loader)
-from glaucoma_project.data.effective_splits import effective_split
+from glaucoma_project.shared.data.effective_splits import effective_split
 
 
 def test_item_is_the_imagenet_normalised_photograph(export):

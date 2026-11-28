@@ -1,7 +1,7 @@
 import numpy as np
 from sklearn.metrics import balanced_accuracy_score, roc_auc_score
 
-from glaucoma_project.evaluation.compare import paired_auc_difference, paired_difference
+from glaucoma_project.shared.evaluation.compare import paired_auc_difference, paired_difference
 
 Y = np.array([0, 0, 0, 1, 1, 1] * 10)
 GROUPS = np.arange(60)

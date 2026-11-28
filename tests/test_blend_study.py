@@ -5,11 +5,11 @@ import pandas as pd
 import pytest
 import torch
 
-from glaucoma_project.combined_model import blend_study as study_module
-from glaucoma_project.combined_model.blend_study import (analyse_study, fit_study, score_test_sets, seed_directory,
+from glaucoma_project.family3_fusion_measurement import blend_study as study_module
+from glaucoma_project.family3_fusion_measurement.blend_study import (analyse_study, fit_study, score_test_sets, seed_directory,
                                                          train_seed)
-from glaucoma_project.freeze import sha256_file
-from glaucoma_project.runtime import git_commit
+from glaucoma_project.shared.freeze import sha256_file
+from glaucoma_project.shared.runtime import git_commit
 
 pytestmark = pytest.mark.filterwarnings("ignore:Software test only")
 torch.set_num_threads(2)

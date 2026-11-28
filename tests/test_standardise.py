@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from glaucoma_project.classification.standardise import standardise_within
+from glaucoma_project.family3_fusion_measurement.standardise import standardise_within
 
 COLUMNS = ["vcdr", "hcdr"]
 

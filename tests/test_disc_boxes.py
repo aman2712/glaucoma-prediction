@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from glaucoma_project.data.crops import load_boxes
-from glaucoma_project.measurements.disc_boxes import crop_box
+from glaucoma_project.shared.data.crops import load_boxes
+from glaucoma_project.baselines.measurements_model.measurements.disc_boxes import crop_box
 
 SIZE = 512
 

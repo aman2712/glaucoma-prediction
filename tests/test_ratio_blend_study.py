@@ -6,11 +6,11 @@ import pandas as pd
 import pytest
 import torch
 
-from glaucoma_project.combined_model import ratio_blend_study as rb
-from glaucoma_project.data.common_split import load_common_split
-from glaucoma_project.freeze import sha256_file
+from glaucoma_project.family3_fusion_measurement import ratio_blend_study as rb
+from glaucoma_project.shared.data.common_split import load_common_split
+from glaucoma_project.shared.freeze import sha256_file
 from glaucoma_project import REPO_ROOT
-from glaucoma_project.measurements.classification_inputs import adapted_measurements, repo_relative
+from glaucoma_project.baselines.measurements_model.measurements.classification_inputs import adapted_measurements, repo_relative
 
 from test_robust_final import StubNet, rows_with_labels
 from test_robust_segmentation import SIZE

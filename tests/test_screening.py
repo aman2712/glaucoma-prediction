@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from glaucoma_project.evaluation.bootstrap import grouped_bootstrap
-from glaucoma_project.evaluation.screening import metric_values, select_threshold, validated_scores
+from glaucoma_project.shared.evaluation.bootstrap import grouped_bootstrap
+from glaucoma_project.shared.evaluation.screening import metric_values, select_threshold, validated_scores
 
 
 def test_known_values():

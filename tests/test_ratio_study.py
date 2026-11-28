@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from glaucoma_project.classification.ratio_study import (add_partition, camera_gate, compare_partitions, fit_classifier,
+from glaucoma_project.family3_fusion_measurement.ratio_study import (add_partition, camera_gate, compare_partitions, fit_classifier,
                                                          load_table, run_study)
 
 FEATURES = ["vcdr", "hcdr", "area_cdr"]

@@ -9,10 +9,10 @@ from PIL import Image
 from torch import nn
 from torch.utils.data import DataLoader
 
-from glaucoma_project.data import SegmentationDataset
-from glaucoma_project.data.segmentation import rescale, segmentation_rows
-from glaucoma_project.segmentation import robust_study as rs
-from glaucoma_project.segmentation.adapt import adapt_batchnorm
+from glaucoma_project.shared.data import SegmentationDataset
+from glaucoma_project.shared.data.segmentation import rescale, segmentation_rows
+from glaucoma_project.family3_fusion_measurement import robust_study as rs
+from glaucoma_project.family3_fusion_measurement.adapt import adapt_batchnorm
 
 SIZE = 64
 torch.set_num_threads(2)

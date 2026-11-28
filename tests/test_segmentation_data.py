@@ -4,8 +4,8 @@ import pytest
 import torch
 from PIL import Image
 
-from glaucoma_project.data import SegmentationDataset, make_loader
-from glaucoma_project.visualization import overlay
+from glaucoma_project.shared.data import SegmentationDataset, make_loader
+from glaucoma_project.shared.visualization import overlay
 
 SIZE = 32
 

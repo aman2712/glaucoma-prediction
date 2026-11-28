@@ -7,9 +7,9 @@ import pandas as pd
 import pytest
 from PIL import Image
 
-from glaucoma_project.data.segmentation import SPLITS
-from glaucoma_project.files import write_json
-from glaucoma_project.freeze import sha256_file
+from glaucoma_project.shared.data.segmentation import SPLITS
+from glaucoma_project.shared.files import write_json
+from glaucoma_project.shared.freeze import sha256_file
 
 SIZES = {"train": 16, "validation": 12, "in_domain_test": 8, "external_test": 8}
 
@@ -67,7 +67,7 @@ def export(tmp_path):
 @pytest.fixture
 def common_split(export, tmp_path):
     """The common split of the synthetic export, written to its own folder."""
-    from glaucoma_project.data.common_split import build_common_split
+    from glaucoma_project.shared.data.common_split import build_common_split
     build_common_split(export[0], tmp_path / "common")
     return tmp_path / "common"
 

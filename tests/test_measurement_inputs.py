@@ -3,10 +3,10 @@ import pandas as pd
 import pytest
 import torch
 
-from glaucoma_project.data.classification import FundusDataset
-from glaucoma_project.data.measurement_inputs import apply_scaler, attach_measurements, fit_scaler
-from glaucoma_project.image_model.develop import develop
-from glaucoma_project.image_model.model import build_model, head_parameters, restore_model
+from glaucoma_project.shared.data.classification import FundusDataset
+from glaucoma_project.shared.data.measurement_inputs import apply_scaler, attach_measurements, fit_scaler
+from glaucoma_project.baselines.image_model.develop import develop
+from glaucoma_project.baselines.image_model.model import build_model, head_parameters, restore_model
 
 COLUMNS = ["vcdr", "hcdr", "area_cdr"]
 CONFIG = {"run_name": "combined", "model_name": "resnet18", "pretrained": False, "seed": 2440, "batch_size": 8,

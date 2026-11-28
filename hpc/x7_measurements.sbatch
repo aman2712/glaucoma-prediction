@@ -14,4 +14,4 @@ source /apps/local/anaconda3/conda_init.sh
 conda activate glaucoma
 
 echo "commit $(git rev-parse HEAD) | $(hostname)"
-python -m glaucoma_project.measurements.classification_inputs --manifest docs/frozen_x5.json --adapt --out runs/x5/measurements.csv
+python -m glaucoma_project.baselines.measurements_model.measurements.classification_inputs --manifest docs/frozen_x5.json --adapt --out runs/x5/measurements.csv

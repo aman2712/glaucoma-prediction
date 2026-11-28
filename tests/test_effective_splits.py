@@ -1,6 +1,6 @@
 import pandas as pd
 
-from glaucoma_project.data.effective_splits import DisjointSets, effective_split, partition_rows, save_effective_split
+from glaucoma_project.shared.data.effective_splits import DisjointSets, effective_split, partition_rows, save_effective_split
 
 
 def test_unchanged_when_no_identity_overlaps(export):

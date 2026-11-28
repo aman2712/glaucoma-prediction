@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from glaucoma_project.report_figures import crop_box, per_image_errors, pick_examples
+from glaucoma_project.shared.report_figures import crop_box, per_image_errors, pick_examples
 
 
 def test_examples_are_picked_by_rule():

@@ -186,6 +186,40 @@ Learning the anatomy didn't help. EfficientNet did, so two checks followed:
 A better network on CHAKSU did not fix the drop on a new hospital, the same lesson as the shift
 studies.
 
+## How far can the main model be trusted?
+
+Worked out after the test results were seen, from the frozen run's saved per-photo results. It
+describes robust_segmentation; nothing was changed because of it. Tables and figure:
+[`records/trust/`](records/trust/); notebook 09.
+
+**Its mistakes.** At the frozen threshold it misses 7 of 50 glaucoma eyes on CHAKSU and flags 38
+healthy ones. On PAPILA it is the other way round: it misses 42 of 85 glaucoma eyes and flags only
+8 healthy ones. The disc outline is good in every case (Dice about 0.93 or higher), so the mistakes
+aren't lost discs. They follow the cup size the experts drew:
+
+| PAPILA | Photos | Vertical ratio, expert's outline | Vertical ratio, model's outline |
+|---|---:|---:|---:|
+| Glaucoma, caught | 43 | 0.65 | 0.62 |
+| Glaucoma, missed | 42 | 0.38 | 0.53 |
+| Healthy, cleared | 325 | 0.31 | 0.50 |
+| Healthy, flagged | 8 | 0.56 | 0.60 |
+
+The model can't see glaucoma that doesn't show as a large cup, and it flags healthy eyes that have
+one. It also draws PAPILA's cups the way CHAKSU's experts did, larger than PAPILA's experts.
+
+**Cameras.** Only Remidio (CHAKSU, AUC 0.926) and Topcon (PAPILA, 0.823) have enough glaucoma
+photos to judge. Bosch and Forus have 1 and 2, so we make no claim about them.
+
+**The score is not a probability.** On CHAKSU it overstates the risk (photos scored about 0.93 had
+glaucoma 74% of the time); on PAPILA it understates it (scored about 0.49, glaucoma 75% of the
+time). It ranks photos usefully, but it must not be shown as "the chance of glaucoma".
+
+**The threshold doesn't carry over.** At the frozen threshold PAPILA sensitivity is 0.51. Looking
+back, a threshold low enough to catch 90% of PAPILA's glaucoma would also flag about two thirds of
+its healthy eyes (specificity 0.35). Picking a threshold on PAPILA itself would be tuning on the
+test set, so this is for discussion only. A new hospital would need its own threshold, set on its
+own data, before any clinical use.
+
 ## A failure case
 
 We picked it by a rule, not by hand: the PAPILA glaucoma eye that the main model scored lowest,
@@ -241,6 +275,7 @@ part of screening, next to eye-pressure measurement and other tests, never the o
 | score_blend | [`score_blend.json`](records/frozen/score_blend.json) | [`records/score_blend/`](records/score_blend/) | 06 | `score_blend.yaml` |
 | shift studies | `records/frozen/<study>.json` | `records/<study>/` | 07 | `configs/<study>.yaml` |
 | Indira's CNN study | | [`records/anatomy_cnn/`](records/anatomy_cnn/) | 08 | `anatomy_cnn.yaml` |
+| Trust and errors (main model) | [`robust_segmentation.json`](records/frozen/robust_segmentation.json) | [`records/trust/`](records/trust/) | 09 | |
 
 `make measurement_baseline` and `make robust_segmentation` re-score the two main models and
 should print the AUCs above. The cluster job for each study is listed in

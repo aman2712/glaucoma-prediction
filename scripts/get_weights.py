@@ -20,14 +20,17 @@ FILES = {
     "robust_segmentation_unet.pt": "runs/robust_segmentation/final/best.pt",
     "robust_segmentation_classifier.joblib": "runs/robust_segmentation/final/classifier.joblib",
     "robust_segmentation_test_scores.csv": "runs/robust_segmentation/test/scores.csv",
+    "robust_segmentation_test_measurements.csv": "runs/robust_segmentation/test/measurements_test.csv",
     "measurement_baseline_unet.pt": "runs/segmentation/unet_resnet34_common_split/best.pt",
     "measurement_baseline_classifier_predicted.joblib": "runs/classification/common_split/measurement_baseline_predicted.joblib",
     "measurement_baseline_classifier_expert.joblib": "runs/classification/common_split/measurement_baseline_expert.joblib",
     "measurement_baseline_test_scores.csv": "runs/final/common_split/scores.csv",
 }
-# the one file that no frozen record lists: the main model's recorded test scores
+# files that no frozen record lists: the main model's recorded test scores and measurements
 OTHER_HASHES = {"runs/robust_segmentation/test/scores.csv":
-                "99fe7dbd64945f8a7a5984e3c6f19832e0a4691437a3f6d1182fa0917658a446"}
+                "99fe7dbd64945f8a7a5984e3c6f19832e0a4691437a3f6d1182fa0917658a446",
+                "runs/robust_segmentation/test/measurements_test.csv":
+                "f2eb70cb32ac70bb17b5e65df50c44e7730b3ccad6036f9bcbae03ef8f94447d"}
 
 
 def expected_hashes():
@@ -70,8 +73,8 @@ def get_weights():
         if sha256(target) != hashes[relative]:
             wrong.append(relative)
     if wrong:
-        sys.exit(f"These files don't match their frozen records: {wrong}")
-    print(f"Models ready: all {len(FILES)} files match their frozen records.")
+        sys.exit(f"These files don't match their expected hashes: {wrong}")
+    print(f"Models ready: all {len(FILES)} files are in place and match their expected hashes.")
 
 
 if __name__ == "__main__":

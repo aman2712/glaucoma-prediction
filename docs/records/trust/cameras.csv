@@ -1,0 +1,5 @@
+test_set,camera,photos,glaucoma,auroc,sensitivity,specificity,missed,false_alarms,too_few_to_judge
+CHAKSU test,Bosch,34,1,1.0,1.0,1.0,0,0,True
+CHAKSU test,Forus,31,2,0.9827586206896552,1.0,0.8275862068965517,0,5,True
+CHAKSU test,Remidio,261,47,0.9259296082720223,0.851063829787234,0.8457943925233645,7,33,False
+PAPILA,Topcon,418,85,0.8226461755873521,0.5058823529411764,0.975975975975976,42,8,False

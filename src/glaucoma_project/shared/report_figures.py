@@ -18,7 +18,7 @@ from glaucoma_project.shared.data.segmentation import SegmentationDataset
 from glaucoma_project.shared.freeze import read_record
 from glaucoma_project.shared.runtime import pick_device
 
-BASELINE_MANIFEST = REPO_ROOT / "docs" / "frozen_baseline_a_common_split.json"
+BASELINE_MANIFEST = REPO_ROOT / "docs" / "frozen_measurement_baseline.json"
 TEST_SPLIT = "in_domain_test"
 DISC, CUP = "#00b4d8", "#f4a100"
 

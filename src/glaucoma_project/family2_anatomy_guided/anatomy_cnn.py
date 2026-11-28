@@ -1,5 +1,5 @@
-"""The CNN of Indira's study (E24 to E29): a photo classifier that can also learn the three
-cup-to-disc ratios (E27), and feed its predicted ratios to the classifier (E28, E29).
+"""The CNN of Indira's study: a photo classifier that can also learn the three
+cup-to-disc ratios (ratio_head), and feed its predicted ratios to the classifier (ratio_fusion, strong_colour).
 
 The expert ratios are only training targets. At prediction time the model sees the photo alone.
 """
@@ -89,7 +89,7 @@ def build_backbone(model_name, pretrained):
 
 def seeded_layer(seed, n_inputs, n_outputs):
     """A linear layer whose starting weights depend only on seed, so paired experiments
-    (E24/E27 for the classifier, E27/E28 for the ratio head) start from the same weights."""
+    (resnet_reference/ratio_head for the classifier, ratio_head/ratio_fusion for the ratio head) start from the same weights."""
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(seed)
         return nn.Linear(n_inputs, n_outputs)
@@ -123,7 +123,7 @@ class AnatomyModel(nn.Module):
         return heads
 
     def set_phase(self, head_only):
-        """Head-only phase: freeze the backbone. Fine-tuning: unfreeze it (only layer4 for E25).
+        """Head-only phase: freeze the backbone. Fine-tuning: unfreeze it (only layer4 for last_block).
         Batch-norm layers always keep their pretrained statistics."""
         for name, parameter in self.backbone.named_parameters():
             trainable = not head_only and (not self.config["partial"] or name.startswith("layer4."))

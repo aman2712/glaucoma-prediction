@@ -59,7 +59,7 @@ correct but lacks consistency.
 PAPILA's class-2 ("suspect") images are excluded from classification
 (`classification_eligible = 0`, `exclusion_reason = suspicious_label`) because
 the diagnosis itself is ambiguous, so it is not a data quality problem. The
-paper's own multiclass experiments show the suspect class does not sit as an intermediate class between healthy and glaucoma in embedding space, and removing it measurably improved their baseline AUC (their Test #2). Excluding it here follows the same reasoning the dataset's own
+paper's own multiclass experiments show the suspect class does not sit as an intermediate class between healthy and glaucoma in embedding space, and removing it measurably improved their measurement_baselineUC (their Test #2). Excluding it here follows the same reasoning the dataset's own
 authors used.
 
 ## 2. Pipeline stages

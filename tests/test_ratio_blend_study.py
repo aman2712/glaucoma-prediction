@@ -43,12 +43,12 @@ def study(export, common_split, tmp_path):
     development = pd.concat([parts["train"], parts["validation"]], ignore_index=True)
     label = development.binary_label.astype(int).to_numpy()
     for seed in (1, 2):
-        folder = tmp_path / "p01b" / f"seed{seed}"
+        folder = tmp_path / "score_blend" / f"seed{seed}"
         folder.mkdir(parents=True)
         write_scores(folder / "oof_logits.csv", development.image_id, label=label,
                      analysis_group=development.analysis_group, logit=label + rng.normal(0, 1, len(label)))
 
-    final = tmp_path / "p01b" / "final"
+    final = tmp_path / "score_blend" / "final"
     final.mkdir()
     for name in TEST_SETS:
         rows = parts[name]
@@ -66,10 +66,10 @@ def study(export, common_split, tmp_path):
     write_scores(tmp_path / "baseline_scores.csv", tests.image_id, split=tests.split, source="predicted",
                  score=rng.uniform(size=len(tests)))
 
-    return {"name": "x9", "runs_dir": str(tmp_path / "runs"), "image_runs_dir": str(tmp_path / "p01b"),
-            "image_scores": str(tmp_path / "p01b" / "final"), "measurements": str(tmp_path / "measurements.csv"),
-            "references": {"x5 measurements only": str(tmp_path / "x5_scores.csv"),
-                           "baseline a": str(tmp_path / "baseline_scores.csv")},
+    return {"name": "x9", "runs_dir": str(tmp_path / "runs"), "image_runs_dir": str(tmp_path / "score_blend"),
+            "image_scores": str(tmp_path / "score_blend" / "final"), "measurements": str(tmp_path / "measurements.csv"),
+            "references": {"robust_segmentation": str(tmp_path / "x5_scores.csv"),
+                           "measurement_baseline": str(tmp_path / "baseline_scores.csv")},
             "n_folds": 2, "fold_seed": 2440, "seeds": [1, 2], "c_grid": [0.1, 1], "n_bootstrap": 30, "bootstrap_seed": 0}
 
 
@@ -79,7 +79,7 @@ def test_fitting_uses_p01b_scores_with_the_new_ratios_and_writes_to_its_own_fold
     assert {"image_only_auc", "blend_cv_auc"} <= set(summary)
     assert (tmp_path / "runs" / "blend.joblib").is_file()
     assert (tmp_path / "runs" / "development.json").is_file()
-    assert not (tmp_path / "p01b" / "blend.joblib").exists()  # P01b's folder is not touched
+    assert not (tmp_path / "score_blend" / "blend.joblib").exists()  # score_blend's folder is not touched
     with pytest.raises(FileExistsError):
         rb.fit_study(study)
 
@@ -92,7 +92,7 @@ def test_scoring_writes_the_tables_and_runs_only_once(study, tmp_path, monkeypat
     out = tmp_path / "scores"
     rb.score_test_sets(study, out, manifest=tmp_path / "m.json")
     table = pd.read_csv(out / "external_test.csv")
-    assert {"image_id", "label", "analysis_group", "image_logit", "p01b_blend_logit", "blend_logit"} <= set(table.columns)
+    assert {"image_id", "label", "analysis_group", "image_logit", "score_blend_logit", "blend_logit"} <= set(table.columns)
     assert not table.blend_logit.isna().any()
     with pytest.raises(FileExistsError):
         rb.score_test_sets(study, out, manifest=tmp_path / "m.json")
@@ -106,14 +106,14 @@ def test_the_analysis_compares_the_blend_with_every_reference(study, tmp_path, m
     primary = tables["primary"]
     secondary = tables["secondary"]
     assert set(primary.partition) == set(TEST_SETS)
-    assert set(primary.comparison) == {"x9 blend minus x5 measurements only"}
-    assert set(secondary.comparison) == {"x9 blend minus image score", "x9 blend minus p01b blend",
-                                         "x9 blend minus baseline a"}
+    assert set(primary.comparison) == {"x9 blend minus robust_segmentation"}
+    assert set(secondary.comparison) == {"x9 blend minus image score", "x9 blend minus score_blend",
+                                         "x9 blend minus measurement_baseline"}
     assert {"difference", "ci_low", "ci_high", "auc_a", "auc_b"} <= set(primary.columns)
     assert (primary.n > 0).all()
 
 
 def test_a_path_is_recorded_relative_to_the_repository(monkeypatch):
     monkeypatch.chdir(REPO_ROOT)
-    assert repo_relative(Path("docs/frozen_x5.json")) == "docs/frozen_x5.json"
-    assert repo_relative(REPO_ROOT / "docs" / "frozen_x5.json") == "docs/frozen_x5.json"
+    assert repo_relative(Path("docs/frozen_robust_segmentation.json")) == "docs/frozen_robust_segmentation.json"
+    assert repo_relative(REPO_ROOT / "docs" / "frozen_robust_segmentation.json") == "docs/frozen_robust_segmentation.json"

@@ -1,7 +1,7 @@
 #!/bin/bash
-# Development gate of a segmentation study (X5): 6 trainings (variant and baseline, 3 seeds each) on the
+# Development gate of a segmentation study (robust_segmentation): 6 trainings (variant and baseline, 3 seeds each) on the
 # Remidio camera only. Submit from the repository root with the study config:
-#   sbatch --export=ALL,STUDY=configs/x5.yaml hpc/segmentation_gate.sbatch
+#   sbatch --export=ALL,STUDY=configs/robust_segmentation.yaml hpc/segmentation_gate.sbatch
 #SBATCH --job-name=seg-gate
 #SBATCH --array=0-5%2
 #SBATCH --gres=gpu:1
@@ -10,7 +10,7 @@
 #SBATCH --time=02:00:00
 #SBATCH --output=runs/slurm/%x_%A_%a.out
 set -euo pipefail
-: "${STUDY:?set STUDY to the study config, for example configs/x5.yaml}"
+: "${STUDY:?set STUDY to the study config, for example configs/robust_segmentation.yaml}"
 mkdir -p runs/slurm
 source /apps/local/anaconda3/conda_init.sh
 conda activate glaucoma

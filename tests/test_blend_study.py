@@ -80,7 +80,7 @@ def test_test_sets_are_scored_once_and_analysed(trained, export, common_split, t
     with pytest.raises(FileExistsError):
         score_test_sets(trained, scores, manifest, root, CPU, common_split)
 
-    # a flat Baseline A score of 0.5 for every test image
+    # a flat measurement_baseline score of 0.5 for every test image
     parts = [pd.read_csv(scores / f"{name}.csv")[["image_id"]].assign(split=name, source="predicted", score=0.5)
              for name in TEST_SETS]
     tables = analyse_study(trained, scores, tmp_path / "analysis", pd.concat(parts))

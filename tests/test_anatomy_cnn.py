@@ -14,7 +14,7 @@ from glaucoma_project.family2_anatomy_guided.anatomy_study import (load_experime
 
 torch.set_num_threads(1)
 CPU = torch.device("cpu")
-EXPERIMENTS = ["E0", "E1", "E2", "E3", "E4", "E5"]
+EXPERIMENTS = ["resnet_reference", "last_block", "efficientnet", "ratio_head", "ratio_fusion", "strong_colour"]
 
 
 def make_parts(root):
@@ -68,7 +68,7 @@ def test_every_experiment_gives_one_logit_and_ratios_only_with_the_ratio_head(ex
 
 
 def test_partial_fine_tuning_trains_only_layer4_and_batch_norm_stays_fixed():
-    model = AnatomyModel(load_experiment("E1", 2440), pretrained=False)
+    model = AnatomyModel(load_experiment("last_block", 2440), pretrained=False)
     model.set_phase(head_only=True)
     assert not any(p.requires_grad for p in model.backbone.parameters())
     model.set_phase(head_only=False)
@@ -79,9 +79,9 @@ def test_partial_fine_tuning_trains_only_layer4_and_batch_norm_stays_fixed():
 
 
 def test_paired_experiments_start_from_the_same_heads():
-    models = {e: AnatomyModel(load_experiment(e, 2440), pretrained=False) for e in ["E0", "E3", "E4"]}
-    torch.testing.assert_close(models["E0"].classifier.weight, models["E3"].classifier.weight)
-    torch.testing.assert_close(models["E3"].anatomy.weight, models["E4"].anatomy.weight)
+    models = {e: AnatomyModel(load_experiment(e, 2440), pretrained=False) for e in ["resnet_reference", "ratio_head", "ratio_fusion"]}
+    torch.testing.assert_close(models["resnet_reference"].classifier.weight, models["ratio_head"].classifier.weight)
+    torch.testing.assert_close(models["ratio_head"].anatomy.weight, models["ratio_fusion"].anatomy.weight)
 
 
 def test_a_photo_without_masks_gets_no_ratio_loss():
@@ -97,7 +97,7 @@ def test_a_photo_without_masks_gets_no_ratio_loss():
 def test_test_photos_are_refused(tmp_path):
     rows = pd.DataFrame([{"split": "external_test"}])
     with pytest.raises(ValueError):
-        make_loader(rows, tmp_path, load_experiment("E0", 2440), False, {})
+        make_loader(rows, tmp_path, load_experiment("resnet_reference", 2440), False, {})
     with pytest.raises(ValueError):
         anatomy_targets(rows, tmp_path)
 
@@ -107,7 +107,7 @@ def test_a_mask_path_outside_the_data_folder_is_refused(tmp_path):
         mask_path(tmp_path, "../../private.png")
 
 
-@pytest.mark.parametrize("experiment", ["E0", "E4"])
+@pytest.mark.parametrize("experiment", ["resnet_reference", "ratio_fusion"])
 def test_a_short_run_trains_reloads_and_never_reuses_its_folder(tmp_path, experiment):
     parts = make_parts(tmp_path)
     config = load_experiment(experiment, 2440)
@@ -124,7 +124,7 @@ def test_a_short_run_trains_reloads_and_never_reuses_its_folder(tmp_path, experi
     reloaded.load_state_dict(checkpoint["model_state"])
     _, predictions = run_epoch(reloaded, make_loader(parts["validation"], tmp_path, config, False, {}), CPU)
     np.testing.assert_allclose(predictions.probability, saved.probability, rtol=0, atol=1e-7)
-    if experiment == "E4":
+    if experiment == "ratio_fusion":
         assert json.loads((out / "validation_anatomy_mae.json").read_text())["n"] == 7  # one photo has no masks
     with pytest.raises(FileExistsError):
         train_experiment(config, parts, tmp_path, out, CPU, pretrained=False)
@@ -139,15 +139,15 @@ def write_summary(folder, experiment, seed, pretrained):
 
 
 def test_the_summary_skips_test_runs_and_refuses_duplicate_seeds(tmp_path):
-    for i, (experiment, seed, pretrained) in enumerate([("E0", 2440, True), ("E0", 2441, True),
-                                                         ("E0", 2442, True), ("E4", 2440, False)]):
+    for i, (experiment, seed, pretrained) in enumerate([("resnet_reference", 2440, True), ("resnet_reference", 2441, True),
+                                                         ("resnet_reference", 2442, True), ("ratio_fusion", 2440, False)]):
         write_summary(tmp_path / str(i), experiment, seed, pretrained)
     runs, experiments, _ = anatomy_summary.summarize(tmp_path)
     assert len(runs) == 3
     assert experiments.iloc[0].complete_three_seed_comparison
     assert experiments.iloc[0].auroc_sd == 0
 
-    write_summary(tmp_path / "duplicate", "E0", 2440, True)
+    write_summary(tmp_path / "duplicate", "resnet_reference", 2440, True)
     with pytest.raises(ValueError):
         anatomy_summary.summarize(tmp_path)
     selected, _, _ = anatomy_summary.summarize(tmp_path, ["0", "1", "2"])

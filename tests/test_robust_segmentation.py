@@ -150,11 +150,11 @@ def test_the_gate_trains_on_one_camera_and_scores_the_others(tmp_path):
 def make_study(tmp_path):
     base = {"encoder": "resnet18", "pretrained": False, "epochs": 1, "batch_size": 2, "learning_rate": 1e-3,
             "weight_decay": 1e-4, "num_workers": 0, "seed": 0}
-    variant = {**base, "run_name": "x5_robust", "augment_profile": "robust", "adapt": True}
+    variant = {**base, "run_name": "robust_unet", "augment_profile": "robust", "adapt": True}
     baseline = {**base, "run_name": "baseline", "augment_profile": "standard", "adapt": False}
     (tmp_path / "variant.yaml").write_text(yaml.safe_dump(variant))
     (tmp_path / "baseline.yaml").write_text(yaml.safe_dump(baseline))
-    return {"name": "x5", "variant_config": str(tmp_path / "variant.yaml"),
+    return {"name": "robust_segmentation", "variant_config": str(tmp_path / "variant.yaml"),
             "baseline_config": str(tmp_path / "baseline.yaml"), "gate_seeds": [1, 2], "source_camera": "Remidio",
             "runs_dir": str(tmp_path / "runs"), "max_remidio_loss": 0.01}
 

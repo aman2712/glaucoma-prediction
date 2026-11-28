@@ -1,11 +1,11 @@
-"""X2, X3 and X4: one change to the photo-only CNN, compared with P01's image-only model.
+"""disc_crop, colour_augment and dinov2: one change to the photo-only CNN, compared with the photo_only model.
 
-Design: docs/experiment_log.md ("X-series design"). Runs on the cluster with hpc/variant_gate.sbatch
+Design: docs/experiment_log.md ("shift studies design"). Runs on the cluster with hpc/variant_gate.sbatch
 and hpc/variant_train.sbatch.
 
 The gate trains on one camera of the development data and scores the other cameras, which stand
 in for a new camera. A variant that fails the gate is never scored on a test set. The small helpers
-at the top (GateRows, load_study, arm_config, ...) are also used by X5, X6 and X7.
+at the top (GateRows, load_study, arm_config, ...) are also used by robust_segmentation, multitask and robust_blend.
 """
 import argparse
 import json
@@ -157,7 +157,7 @@ def seed_scores(directory, study, arm, partition):
 
 
 def analyse_study(study, scores, out):
-    """The variant minus P01's image-only model: seed-averaged logits, paired bootstrap over patient
+    """The variant minus the photo_only model: seed-averaged logits, paired bootstrap over patient
     groups, and the same difference seed by seed. No photo or model is opened."""
     baseline_dir = REPO_ROOT / study["baseline_scores"]
     primary, per_seed = [], []
@@ -169,7 +169,7 @@ def analyse_study(study, scores, out):
         merged = a.merge(b[["image_id", "logit"]], on="image_id", suffixes=("", "_baseline"), validate="one_to_one")
         result = paired_auc_difference(merged.label, merged.logit, merged.logit_baseline, merged.analysis_group,
                                        study["n_bootstrap"], study["bootstrap_seed"])
-        primary.append({"partition": partition, "comparison": f"{study['name']} minus P01 image-only", **result})
+        primary.append({"partition": partition, "comparison": f"{study['name']} minus photo_only", **result})
         for seed in study["seeds"]:
             per_seed.append({"partition": partition, "seed": seed,
                              "variant_auc": roc_auc_score(variant[seed].label, variant[seed].logit),

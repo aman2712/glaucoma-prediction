@@ -1,10 +1,10 @@
-"""X7: the P01b blend, but with the ratios of the robust U-Net (X5).
+"""robust_blend: the score_blend blend, but with the ratios of the robust U-Net (robust_segmentation).
 
-The image scores are P01b's and are reused, not retrained: its held-out development scores
+The image scores are score_blend's and are reused, not retrained: its held-out development scores
 (image_runs_dir) fit the blend, and its saved test logits (image_scores) are blended.
 
-Design: docs/experiment_log.md ("X-series design", X7 clarification). The X5 ratios come from
-hpc/x7_measurements.sbatch.
+Design: docs/experiment_log.md ("shift studies design", robust_blend clarification). The robust_segmentation ratios come from
+hpc/robust_blend_ratios.sbatch.
 """
 import argparse
 import json
@@ -28,13 +28,13 @@ def study_path(study, key):
 
 
 def image_study(study):
-    """The P01b study whose saved fold scores give the image score."""
+    """The score_blend study whose saved fold scores give the image score."""
     return {**study, "runs_dir": study["image_runs_dir"]}
 
 
 def fit_study(study):
     """Pick C by grouped cross-validation and fit the blend on the development photos
-    (new ratios, P01b's image scores)."""
+    (new ratios, score_blend's image scores)."""
     blend_path = runs_directory(study) / "blend.joblib"
     if blend_path.exists():
         raise FileExistsError(f"{blend_path} already exists: the blend is already fitted")
@@ -72,7 +72,7 @@ def freeze_study(study):
 
 
 def score_test_sets(study, out_dir, manifest=None):
-    """Blend P01b's saved test logits with the new ratios: one table per test set. Won't run twice."""
+    """Blend score_blend's saved test logits with the new ratios: one table per test set. Won't run twice."""
     read_record(manifest or manifest_path(study))
     out_dir.mkdir(parents=True)  # fails if it exists: the test sets are scored only once
     blend = joblib.load(runs_directory(study) / "blend.joblib")
@@ -80,7 +80,7 @@ def score_test_sets(study, out_dir, manifest=None):
     for name in TEST_PARTITIONS:
         saved = pd.read_csv(study_path(study, "image_scores") / f"{name}.csv", float_precision="round_trip")
         table = saved.drop(columns=["blend_logit"]).merge(measurements, on="image_id", how="left", validate="one_to_one")
-        table = table.assign(p01b_blend_logit=saved.blend_logit)
+        table = table.assign(score_blend_logit=saved.blend_logit)
         table["blend_logit"] = blend_logits(blend, table)
         table.drop(columns=RATIOS).to_csv(out_dir / f"{name}.csv", index=False)
 
@@ -95,7 +95,7 @@ def reference_scores(study, name, partition):
 
 def analyse_study(study, scores_dir, out):
     """For each test set, on the photos both scored: the blend minus the first reference (the main
-    question), and minus the image score, the P01b blend and the other references."""
+    question), and minus the image score, the score_blend blend and the other references."""
     out.mkdir(parents=True, exist_ok=True)
     names = list(study["references"])
     primary, secondary = [], []
@@ -109,7 +109,7 @@ def analyse_study(study, scores_dir, out):
                 primary.append(row)
             else:
                 secondary.append(row)
-        for label, column in [("image score", "image_logit"), ("p01b blend", "p01b_blend_logit")]:
+        for label, column in [("image score", "image_logit"), ("score_blend", "score_blend_logit")]:
             secondary.append({"n": len(scores), **compare_scores(f"{study['name']} blend minus {label}", partition,
                                                                  scores, "blend_logit", column, study)})
     tables = {"primary": pd.DataFrame(primary), "secondary": pd.DataFrame(secondary)}

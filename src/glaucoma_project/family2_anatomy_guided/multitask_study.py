@@ -1,7 +1,7 @@
-"""X6: one network that outlines the disc and cup and classifies glaucoma, compared with P01's
-image-only model.
+"""multitask: one network that outlines the disc and cup and classifies glaucoma, compared with the
+photo_only model.
 
-Design: docs/experiment_log.md ("X-series design", X6 clarification). Runs on the cluster with
+Design: docs/experiment_log.md ("shift studies design", multitask clarification). Runs on the cluster with
 hpc/multitask_gate.sbatch and hpc/multitask_train.sbatch.
 
 Only photos with both a glaucoma label and expert masks are used for training. Validation and test
@@ -69,7 +69,7 @@ def score_rows(model, rows, config, root, device):
 
 def run_gate(study, seed, gate, root, device=None):
     """Train the variant on the source camera and save its scores on the other cameras. Never reuses
-    a folder. The gate's baseline arm is P01's image-only recipe, whose gate scores already exist."""
+    a folder. The gate's baseline arm is the photo_only recipe, whose gate scores already exist."""
     device = device or pick_device()
     config = arm_config(study, "variant", seed)
     folder = runs_directory(study) / "gate" / f"variant_seed{seed}"

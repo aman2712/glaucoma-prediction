@@ -1,4 +1,4 @@
-"""P01 analysis of the saved test scores, plus ensemble(), which the other studies use too.
+"""ratio_inputs analysis of the saved test scores, plus ensemble(), which the other studies use too.
 
 No image or model is opened. Each arm's score is the average logit of its seeds.
 """
@@ -61,7 +61,7 @@ def read_seed_scores(directory, study, arm, partition):
 
 
 def validation_threshold(runs_dir, study, arm):
-    """Cutoff from the seed-averaged validation scores, with the Baseline B rule (best specificity
+    """Cutoff from the seed-averaged validation scores, with the photo_baseline rule (best specificity
     that still reaches the target sensitivity). Only used to describe the arms."""
     names = run_names(study)
     frames = [pd.read_csv(runs_dir / names[arm, seed] / "validation_predictions.csv", float_precision="round_trip")
@@ -86,8 +86,8 @@ def no_disc_table(arms, measurements):
     return pd.DataFrame(rows)
 
 
-def analyse(study, scores, runs_dir, out, baseline_a, measurements):
-    """Write and return the P01 tables. baseline_a holds Baseline A's test scores (image_id, split,
+def analyse(study, scores, runs_dir, out, measurement_baseline, measurements):
+    """Write and return the ratio_inputs tables. measurement_baseline holds measurement_baseline's test scores (image_id, split,
     source, score); measurements holds the ratios the combined arm was given."""
     out.mkdir(parents=True, exist_ok=True)
     n = study["n_bootstrap"]
@@ -113,8 +113,8 @@ def analyse(study, scores, runs_dir, out, baseline_a, measurements):
         primary.append({"partition": part, "comparison": "combined minus image_only",
                         **paired_auc_difference(a.label, a.logit, b.logit, a.analysis_group, n, seed)})
 
-        # each arm against Baseline A on the images both scored
-        measured = baseline_a[(baseline_a.split == part) & (baseline_a.source == "predicted")]
+        # each arm against measurement_baseline on the images both scored
+        measured = measurement_baseline[(measurement_baseline.split == part) & (measurement_baseline.source == "predicted")]
         for arm in study["arms"]:
             joined = arms[arm, part].merge(measured[["image_id", "score"]], on="image_id")
             secondary.append({"partition": part, "comparison": f"{arm} minus measurements_only",
@@ -144,7 +144,7 @@ if __name__ == "__main__":
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
     settings = load_study()
-    baseline = pd.read_csv(REPO_ROOT / settings["baseline_a_scores"])
+    baseline = pd.read_csv(REPO_ROOT / settings["measurement_baseline_scores"])
     measured = pd.read_csv(REPO_ROOT / settings["measurements"])
     results = analyse(settings, args.scores, REPO_ROOT / settings["runs_dir"], args.out, baseline, measured)
     print(results["primary"].to_string(index=False))

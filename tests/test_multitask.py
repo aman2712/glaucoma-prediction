@@ -100,7 +100,7 @@ def test_training_keeps_the_best_epoch_and_writes_the_history(tmp_path):
 
 def make_study(tmp_path):
     (tmp_path / "variant.yaml").write_text(yaml.safe_dump({**CONFIG, "run_name": "x9_multitask"}))
-    (tmp_path / "baseline.yaml").write_text(yaml.safe_dump({"run_name": "p01_image_only"}))
+    (tmp_path / "baseline.yaml").write_text(yaml.safe_dump({"run_name": "photo_only"}))
     return {"name": "x9", "variant_config": str(tmp_path / "variant.yaml"),
             "baseline_config": str(tmp_path / "baseline.yaml"), "seeds": [1, 2], "gate_seeds": [1, 2],
             "source_camera": "Remidio", "runs_dir": str(tmp_path / "runs")}

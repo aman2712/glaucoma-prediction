@@ -9,7 +9,7 @@ ARCHITECTURES = {
     "resnet50": (models.resnet50, models.ResNet50_Weights.IMAGENET1K_V2),
     "efficientnet_b0": (models.efficientnet_b0, models.EfficientNet_B0_Weights.IMAGENET1K_V1),
 }
-DINOV2 = "dinov2_vitb14"  # X4
+DINOV2 = "dinov2_vitb14"
 DINOV2_WEIGHTS = "vit_base_patch14_dinov2.lvd142m"  # public DINOv2 weights, trained on natural images only
 ARCHITECTURES[DINOV2] = (None, DINOV2_WEIGHTS)
 INPUT_SIZE = 224
@@ -18,7 +18,7 @@ UNTRAINED = "NONE_TEST_ONLY"  # marks a model without pretrained weights; only u
 
 class ResNetWithMeasurements(nn.Module):
     """A ResNet whose image features are joined to a few (already scaled) measurements before the
-    last layer. This is P01's combined arm. Call it as model(images, measurements)."""
+    last layer. This is the combined arm of ratio_inputs. Call it as model(images, measurements)."""
 
     def __init__(self, backbone, n_measurements):
         super().__init__()

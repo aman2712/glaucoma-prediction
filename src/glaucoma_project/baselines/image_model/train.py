@@ -39,7 +39,7 @@ def train_for_epochs(train_rows, root, config, device, epochs):
     """Train for exactly this many epochs and return the last model.
 
     No validation, early stopping or checkpoint choice, so only train_rows are ever looked at.
-    The cross-fitting in P01b needs exactly this.
+    The cross-fitting in score_blend needs exactly this.
     """
     if epochs <= config["warmup_epochs"]:
         raise ValueError("epochs must be more than warmup_epochs so the backbone gets trained")

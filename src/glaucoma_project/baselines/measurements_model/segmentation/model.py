@@ -10,7 +10,7 @@ class DiscCupUNet(nn.Module):
     """U-Net with a ResNet encoder. Input: RGB photos with values 0 to 1. Output: (N, 2, H, W)
     logits, channel 0 for the disc and channel 1 for the cup.
 
-    With classify=True there is also a glaucoma output from the encoder (used by X6), and the
+    With classify=True there is also a glaucoma output from the encoder (used by multitask), and the
     model returns (mask logits, glaucoma logit).
     """
 

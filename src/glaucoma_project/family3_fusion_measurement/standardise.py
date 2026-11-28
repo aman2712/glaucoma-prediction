@@ -1,4 +1,4 @@
-"""Rescale the cup-to-disc ratios within each dataset (X1).
+"""Rescale the cup-to-disc ratios within each dataset (ratio_rescaling).
 
 Experts in different datasets draw cups of different sizes, so a ratio of 0.5 means something
 different in each. Each group's ratios are rescaled with that group's own mean and spread. This

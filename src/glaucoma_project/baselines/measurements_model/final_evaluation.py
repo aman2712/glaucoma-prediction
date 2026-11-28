@@ -1,4 +1,4 @@
-"""Score the frozen Baseline A on the CHAKSU test set and on PAPILA. `make baseline-a` re-runs it
+"""Score the frozen measurement_baseline on the CHAKSU test set and on PAPILA. `make measurement_baseline` re-runs it
 into a new dated folder under runs/reproduce/ and prints the AUCs."""
 from datetime import datetime
 
@@ -97,9 +97,9 @@ def run_final_evaluation(config, manifest, out_dir):
 
 
 if __name__ == "__main__":
-    settings = yaml.safe_load((REPO_ROOT / "configs" / "baseline_a.yaml").read_text())
-    record = REPO_ROOT / "docs" / "frozen_baseline_a_common_split.json"
-    out = REPO_ROOT / "runs" / "reproduce" / f"baseline_a_{datetime.now():%Y%m%d_%H%M%S}"
+    settings = yaml.safe_load((REPO_ROOT / "configs" / "measurement_baseline.yaml").read_text())
+    record = REPO_ROOT / "docs" / "frozen_measurement_baseline.json"
+    out = REPO_ROOT / "runs" / "reproduce" / f"measurement_baseline_{datetime.now():%Y%m%d_%H%M%S}"
     tables = run_final_evaluation(settings, record, out)["classification"]
     auc = tables[(tables.metric == "auc") & (tables.analysis == "main")]
     print(auc[["split", "source", "value", "ci_low", "ci_high"]].round(3).to_string(index=False))

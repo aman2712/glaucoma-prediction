@@ -1,6 +1,6 @@
-"""X1: does rescaling the cup-to-disc ratios within each dataset move the cutoff to a better place?
+"""ratio_rescaling: does rescaling the cup-to-disc ratios within each dataset move the cutoff to a better place?
 
-Design: docs/experiment_log.md ("X-series design"). It needs no GPU.
+Design: docs/experiment_log.md ("shift studies design"). It needs no GPU.
 """
 import argparse
 import json
@@ -22,8 +22,8 @@ from glaucoma_project.shared.evaluation.compare import paired_difference
 from glaucoma_project.shared.files import read_table, write_json
 from glaucoma_project.shared.freeze import freeze, read_record
 
-STUDY_CONFIG = REPO_ROOT / "configs" / "x1.yaml"
-MANIFEST = REPO_ROOT / "docs" / "frozen_x1.json"
+STUDY_CONFIG = REPO_ROOT / "configs" / "ratio_rescaling.yaml"
+MANIFEST = REPO_ROOT / "docs" / "frozen_ratio_rescaling.json"
 PARTITION_OF_SPLIT = {"train": "development", "validation": "development",
                       "in_domain_test": "in_domain_test", "external_test": "external_test"}
 TEST_PARTITIONS = ("in_domain_test", "external_test")
@@ -50,7 +50,7 @@ def add_partition(table):
 
 
 def fit_classifier(development, config):
-    """The Baseline A recipe: C by grouped cross-validated AUC, cutoff by Youden on the out-of-fold scores."""
+    """The measurement_baseline recipe: C by grouped cross-validated AUC, cutoff by Youden on the out-of-fold scores."""
     features = config["features"]
     folds = config["cv_folds"]
     seed = config["seed"]

@@ -1,9 +1,9 @@
-"""X5 gate: is a U-Net trained with zoom and colour augmentation (plus batch-norm adaptation)
-better on new cameras than the Baseline A U-Net?
+"""robust_segmentation gate: is a U-Net trained with zoom and colour augmentation (plus batch-norm adaptation)
+better on new cameras than the measurement_baseline U-Net?
 
 Both are trained on one camera of the development data and scored (Dice) on the other cameras,
 which stand in for a new camera. A variant that fails the gate is never scored on a test set.
-The design is in docs/experiment_log.md ("X-series design" and the X5 clarification).
+The design is in docs/experiment_log.md ("shift studies design" and the robust_segmentation clarification).
 Runs on the cluster with hpc/segmentation_gate.sbatch.
 """
 import argparse

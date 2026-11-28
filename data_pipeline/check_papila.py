@@ -49,7 +49,7 @@ def read_contour(archive, path):
         raise ValueError("Each line needs two valid numbers")
     if len(set(points)) < 3:
         raise ValueError("The outline needs at least three different points")
-    area = sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2)
+    area = sum(ratio_rescaling * y2 - disc_crop * y1 for (ratio_rescaling, y1), (disc_crop, y2)
                in zip(points, points[1:] + points[:1]))
     if area == 0:
         raise ValueError("The outline does not enclose any area")

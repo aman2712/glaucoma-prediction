@@ -1,4 +1,4 @@
-"""E30: does EfficientNet-B0 (E2) beat ResNet-18 (E0) on five grouped resplits of the development data?
+"""efficientnet_resplit: does efficientnet beat resnet_reference on five grouped resplits of the development data?
 
 Three steps: prepare (fix the folds once), run (30 trainings, hpc/grouped_cv.sbatch), summarize.
 
@@ -32,7 +32,7 @@ OUTER_SEED = 73115
 INNER_SEED = 83115  # plus the fold number
 BOOTSTRAP_SEED = 93115
 BOOTSTRAP_RESAMPLES = 2000
-EXPERIMENTS = ["E0", "E2"]
+EXPERIMENTS = ["resnet_reference", "efficientnet"]
 SEEDS = [2440, 2441, 2442]
 
 
@@ -78,7 +78,7 @@ def prepare(study):
     write_json(study / "protocol.json", {
         "folds": N_FOLDS, "seeds": SEEDS, "experiments": EXPERIMENTS, "outer_seed": OUTER_SEED,
         "inner_seed_base": INNER_SEED,
-        "primary": "Mean paired outer-fold AUROC difference, E2 minus E0, using mean-logit seed ensembles within fold",
+        "primary": "Mean paired outer-fold AUROC difference, efficientnet minus resnet_reference, using mean-logit seed ensembles within fold",
         "success_rule": "Primary difference positive with grouped-bootstrap 95% interval above zero"})
     counts = table.groupby(["fold", "role"]).binary_label.agg(["count", "sum"])
     counts.to_csv(study / "fold_counts.csv")
@@ -86,7 +86,7 @@ def prepare(study):
 
 
 def task_settings(task):
-    """Task 0..29 -> (fold, experiment, seed): 6 tasks per fold, E0 then E2, 3 seeds each."""
+    """Task 0..29 -> (fold, experiment, seed): 6 tasks per fold, resnet_reference then efficientnet, 3 seeds each."""
     if not 0 <= task < N_FOLDS * len(EXPERIMENTS) * len(SEEDS):
         raise ValueError("Task must be 0 to 29")
     fold = task // 6
@@ -148,10 +148,10 @@ def read_fold(study, fold, experiment):
 
 def mean_fold_difference(ensembles, rng):
     """One bootstrap draw: resample patient groups inside each fold, return the mean AUC
-    difference E2 - E0 over the folds, or None if a fold lost a class."""
+    difference efficientnet - resnet_reference over the folds, or None if a fold lost a class."""
     differences = []
     for fold in range(N_FOLDS):
-        e0, e2 = ensembles[fold, "E0"], ensembles[fold, "E2"]
+        e0, e2 = ensembles[fold, "resnet_reference"], ensembles[fold, "efficientnet"]
         groups = [np.asarray(rows) for rows in e0.groupby("analysis_group").indices.values()]
         rows = np.concatenate([groups[i] for i in rng.integers(0, len(groups), len(groups))])
         labels = e0.label.to_numpy()[rows]
@@ -178,7 +178,7 @@ def summarize(study):
     rows = []
     key = ["image_id", "label", "analysis_group"]
     for fold in range(N_FOLDS):
-        if not ensembles[fold, "E0"][key].equals(ensembles[fold, "E2"][key]):
+        if not ensembles[fold, "resnet_reference"][key].equals(ensembles[fold, "efficientnet"][key]):
             raise ValueError("The two networks scored different photos")
         for experiment in EXPERIMENTS:
             scores = ensembles[fold, experiment]
@@ -189,7 +189,7 @@ def summarize(study):
     table.to_csv(out / "ensemble_fold_metrics.csv", index=False)
 
     by_fold = table.pivot(index="fold", columns="experiment", values="auroc")
-    point = float((by_fold.E2 - by_fold.E0).mean())
+    point = float((by_fold.efficientnet - by_fold.resnet_reference).mean())
     rng = np.random.default_rng(BOOTSTRAP_SEED)
     samples = []
     for _ in range(BOOTSTRAP_RESAMPLES):

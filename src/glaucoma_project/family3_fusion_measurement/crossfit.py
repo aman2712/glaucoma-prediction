@@ -1,4 +1,4 @@
-"""Cross-fitted image scores (P01b): every development photo is scored by networks that never saw it.
+"""Cross-fitted image scores (score_blend): every development photo is scored by networks that never saw it.
 
 The development photos are split into folds that keep patient groups together. A network is
 trained on all folds but one and scores the fold it didn't see. A network scoring its own training

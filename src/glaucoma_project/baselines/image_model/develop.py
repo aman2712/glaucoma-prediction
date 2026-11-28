@@ -1,6 +1,6 @@
 """Develop one image model: check the data, train, and report on the validation split.
 
-Run it from notebooks/04_image_only_baseline.ipynb, or on the cluster with hpc/p01_train.sbatch.
+Run it from notebooks/04_photo_baseline.ipynb, or on the cluster with hpc/ratio_inputs_train.sbatch.
 A config with measurement_columns also gives the model the three ratios. Each seed gets its own
 run folder. No test photo is opened here; final.py does that once, after freezing.
 """

@@ -41,7 +41,7 @@ def test_a_missing_group_or_repeated_id_is_refused():
 def test_tasks_cover_every_fold_network_and_seed_once():
     settings = [task_settings(task) for task in range(30)]
     assert len(set(settings)) == 30
-    assert settings[0] == (0, "E0", 2440)
-    assert settings[5] == (0, "E2", 2442)
+    assert settings[0] == (0, "resnet_reference", 2440)
+    assert settings[5] == (0, "efficientnet", 2442)
     with pytest.raises(ValueError):
         task_settings(30)

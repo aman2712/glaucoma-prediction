@@ -1,6 +1,6 @@
-"""P01b: cross-fitted image scores blended with the three ratios.
+"""score_blend: cross-fitted image scores blended with the three ratios.
 
-Design: docs/experiment_log.md ("P01b design"). Runs on the cluster with hpc/p01b_train.sbatch.
+Design: docs/experiment_log.md ("score_blend design"). Runs on the cluster with hpc/score_blend_train.sbatch.
 """
 import argparse
 import json
@@ -24,8 +24,8 @@ from glaucoma_project.shared.files import write_json
 from glaucoma_project.shared.freeze import freeze, read_record
 from glaucoma_project.shared.runtime import environment_record, pick_device
 
-STUDY_CONFIG = REPO_ROOT / "configs" / "p01b.yaml"
-MANIFEST = REPO_ROOT / "docs" / "frozen_p01b.json"
+STUDY_CONFIG = REPO_ROOT / "configs" / "score_blend.yaml"
+MANIFEST = REPO_ROOT / "docs" / "frozen_score_blend.json"
 TEST_PARTITIONS = ("in_domain_test", "external_test")
 
 
@@ -165,14 +165,14 @@ def compare_scores(label, partition, table, first, second, study):
     return {"partition": partition, "comparison": label, **result}
 
 
-def analyse_study(study, scores_dir, out, baseline_a):
-    """For each test set: blend minus image score (main question) and blend minus Baseline A."""
+def analyse_study(study, scores_dir, out, measurement_baseline):
+    """For each test set: blend minus image score (main question) and blend minus measurement_baseline."""
     out.mkdir(parents=True, exist_ok=True)
     primary, secondary = [], []
     for partition in TEST_PARTITIONS:
         scores = pd.read_csv(scores_dir / f"{partition}.csv")
         primary.append(compare_scores("blend minus image score", partition, scores, "blend_logit", "image_logit", study))
-        measured = baseline_a[(baseline_a.split == partition) & (baseline_a.source == "predicted")]
+        measured = measurement_baseline[(measurement_baseline.split == partition) & (measurement_baseline.source == "predicted")]
         shared = scores.merge(measured[["image_id", "score"]], on="image_id")
         secondary.append(compare_scores("blend minus measurements_only", partition, shared, "blend_logit", "score", study))
     tables = {"primary": pd.DataFrame(primary), "secondary": pd.DataFrame(secondary)}
@@ -201,7 +201,7 @@ def main():
     elif args.action == "score":
         score_test_sets(study, args.out or runs_directory(study) / "final")
     else:
-        baseline = pd.read_csv(REPO_ROOT / study["baseline_a_scores"])
+        baseline = pd.read_csv(REPO_ROOT / study["measurement_baseline_scores"])
         print(analyse_study(study, args.scores, args.out, baseline)["primary"].to_string(index=False))
 
 

@@ -1,6 +1,6 @@
 """Predicted cup-to-disc ratios for every classification photo, for models that take them as input.
 
-The frozen Baseline A U-Net only needs the photo, so this also covers photos that have no expert
+The frozen measurement_baseline U-Net only needs the photo, so this also covers photos that have no expert
 masks. No expert mask or label is used.
 """
 import argparse
@@ -20,7 +20,7 @@ from glaucoma_project.shared.files import write_json
 from glaucoma_project.shared.freeze import read_record, sha256_file
 from glaucoma_project.shared.runtime import pick_device
 
-BASELINE_MANIFEST = REPO_ROOT / "docs" / "frozen_baseline_a_common_split.json"
+BASELINE_MANIFEST = REPO_ROOT / "docs" / "frozen_measurement_baseline.json"
 RATIOS = ["vcdr", "hcdr", "area_cdr"]
 
 
@@ -86,7 +86,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--manifest", type=Path, default=BASELINE_MANIFEST,
-                        help="frozen record whose U-Net weights are used (default: Baseline A)")
+                        help="frozen record whose U-Net weights are used (default: measurement_baseline)")
     parser.add_argument("--adapt", action="store_true", help="re-estimate batch-norm statistics on each split")
     args = parser.parse_args()
     print(write_measurements(args.out, args.manifest, adapt=args.adapt).groupby("split").size())

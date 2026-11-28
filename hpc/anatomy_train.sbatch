@@ -1,6 +1,7 @@
 #!/bin/bash
-# Indira's CNN study (E24 to E29): 6 experiments x 3 seeds = 18 trainings on the development data.
-# Tasks 0-8 are the main controlled study (E0, E3, E4); 9-17 are E1, E2 and E5. Submit from the repository root:
+# Indira's CNN study: 6 experiments x 3 seeds = 18 trainings on the development data.
+# Tasks 0-8 are the main controlled study (resnet_reference, ratio_head, ratio_fusion); 9-17 are last_block,
+# efficientnet and strong_colour. Submit from the repository root:
 #   sbatch hpc/anatomy_train.sbatch
 #SBATCH --job-name=anatomy-cnn
 #SBATCH --array=0-17%2
@@ -15,7 +16,7 @@ source /apps/local/anaconda3/conda_init.sh
 conda activate glaucoma
 export CUBLAS_WORKSPACE_CONFIG=:4096:8   # reproducible GPU matrix kernels
 
-experiments=(E0 E3 E4 E1 E2 E5)
+experiments=(resnet_reference ratio_head ratio_fusion last_block efficientnet strong_colour)
 seeds=(2440 2441 2442)
 EXPERIMENT="${experiments[$((SLURM_ARRAY_TASK_ID / 3))]}"
 SEED="${seeds[$((SLURM_ARRAY_TASK_ID % 3))]}"

@@ -1,6 +1,6 @@
 #!/bin/bash
-# Final trainings of X6 (5 seeds) on CHAKSU train; the epoch is chosen on CHAKSU validation.
-#   sbatch --export=ALL,STUDY=configs/x6.yaml hpc/multitask_train.sbatch
+# Final trainings of multitask (5 seeds) on CHAKSU train; the epoch is chosen on CHAKSU validation.
+#   sbatch --export=ALL,STUDY=configs/multitask.yaml hpc/multitask_train.sbatch
 #SBATCH --job-name=mt-train
 #SBATCH --array=0-4%2
 #SBATCH --gres=gpu:1
@@ -9,7 +9,7 @@
 #SBATCH --time=02:00:00
 #SBATCH --output=runs/slurm/%x_%A_%a.out
 set -euo pipefail
-: "${STUDY:?set STUDY to the study config, for example configs/x6.yaml}"
+: "${STUDY:?set STUDY to the study config, for example configs/multitask.yaml}"
 mkdir -p runs/slurm
 source /apps/local/anaconda3/conda_init.sh
 conda activate glaucoma

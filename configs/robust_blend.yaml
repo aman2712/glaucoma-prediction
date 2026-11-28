@@ -1,0 +1,16 @@
+# robust_blend study (design in docs/experiment_log.md, "shift studies design" and the robust_blend clarification): the score_blend blend with
+# the ratios of the robust segmentation network (robust_segmentation). The image scores are those of score_blend.
+name: robust_blend
+runs_dir: runs/robust_blend
+image_runs_dir: runs/score_blend            # held-out fold scores of the 25 score_blend networks (development images)
+image_scores: runs/score_blend/final        # the frozen score_blend test image logits and blend scores
+measurements: runs/robust_segmentation/measurements.csv   # ratios of the robust_segmentation network, batch-norm adapted on each split
+references:                          # the first is the primary comparison
+  robust_segmentation: runs/robust_segmentation/test/scores.csv
+  measurement_baseline: runs/final/common_split/scores.csv
+n_folds: 5
+fold_seed: 2440
+seeds: [2440, 2441, 2442, 2443, 2444]
+c_grid: [0.001, 0.01, 0.1, 1, 10, 100]
+n_bootstrap: 2000
+bootstrap_seed: 2440

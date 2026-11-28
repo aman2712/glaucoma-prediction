@@ -1,4 +1,4 @@
-"""One network that outlines the disc and cup and classifies glaucoma from the same photo (X6)."""
+"""One network that outlines the disc and cup and classifies glaucoma from the same photo (multitask)."""
 import time
 
 import numpy as np
@@ -13,7 +13,7 @@ SEGMENTATION_LOSS = DiceBCELoss()
 
 
 def joint_loss(mask_logits, glaucoma_logit, mask, label):
-    """Baseline A's segmentation loss plus the glaucoma cross-entropy, weighted equally."""
+    """measurement_baseline's segmentation loss plus the glaucoma cross-entropy, weighted equally."""
     glaucoma_loss = F.binary_cross_entropy_with_logits(glaucoma_logit.reshape(-1), label)
     return SEGMENTATION_LOSS(mask_logits, mask) + glaucoma_loss
 

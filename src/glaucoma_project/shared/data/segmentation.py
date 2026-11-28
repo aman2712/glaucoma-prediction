@@ -13,7 +13,7 @@ from glaucoma_project import COMMON_SPLIT_DIR, PREPARED_ROOT
 
 SPLITS = ("train", "validation", "in_domain_test", "external_test")
 PROFILES = ("standard", "robust")
-SCALE_RANGE = (0.6, 1.6)  # zoom range of the robust augmentation (X5)
+SCALE_RANGE = (0.6, 1.6)  # zoom range of the robust augmentation (robust_segmentation)
 
 
 def read_image(path, mode):
@@ -75,7 +75,7 @@ class SegmentationDataset(Dataset):
       image_id: text
 
     With augment=True the standard profile flips and changes brightness and contrast. The robust
-    profile (X5) also zooms and changes the colours more. rows= replaces the rows of the split.
+    profile (robust_segmentation) also zooms and changes the colours more. rows= replaces the rows of the split.
     """
 
     def __init__(self, split, root=PREPARED_ROOT, augment=False, splits_dir=COMMON_SPLIT_DIR,

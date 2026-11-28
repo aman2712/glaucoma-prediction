@@ -14,7 +14,7 @@ IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
 PHOTO_NAMES = {"image_224.png", "image_classification.png"}
 SEGMENTATION_PHOTO_NAMES = {"image_segmentation.png"}
-STRONG_COLOUR = {"brightness": 0.4, "contrast": 0.4, "saturation": 0.4, "hue": 0.1}  # X3
+STRONG_COLOUR = {"brightness": 0.4, "contrast": 0.4, "saturation": 0.4, "hue": 0.1}  # colour_augment
 GAMMA_RANGE = (0.7, 1.4)
 GREYSCALE_PROBABILITY = 0.1
 PROFILES = ("standard", "strong")
@@ -70,7 +70,7 @@ class RandomGamma:
 
 class PerImageNormalise:
     """Give each colour channel of one image mean 0 and spread 1, so a camera's overall brightness
-    and contrast cancel out (X3)."""
+    and contrast cancel out (colour_augment)."""
 
     def __call__(self, image):
         mean = image.mean(dim=(1, 2), keepdim=True)
@@ -126,7 +126,7 @@ class FundusDataset(Dataset):
         return (image, self.measurements[index]), label, row.image_id
 
     def load_photo(self, row):
-        """The 224 px photo, or (with crop boxes, X2) the area around the disc cut from the
+        """The 224 px photo, or (with crop boxes, disc_crop) the area around the disc cut from the
         512 px photo and resized to 224 px."""
         if self.boxes is None:
             with Image.open(image_path(self.root, row.classification_image)) as image:

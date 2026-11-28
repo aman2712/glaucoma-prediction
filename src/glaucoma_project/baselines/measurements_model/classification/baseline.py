@@ -1,4 +1,4 @@
-"""Baseline A classifier: logistic regression on the cup-to-disc ratios."""
+"""measurement_baseline classifier: logistic regression on the cup-to-disc ratios."""
 from dataclasses import dataclass
 
 import numpy as np

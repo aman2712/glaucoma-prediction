@@ -1,8 +1,8 @@
-"""X5 after the gate: train the robust U-Net on CHAKSU train, fit the Baseline A classifier on its
+"""robust_segmentation after the gate: train the robust U-Net on CHAKSU train, fit the measurement_baseline classifier on its
 measurements, freeze both, then score the two test sets once.
 
-Design: docs/experiment_log.md ("X5 clarification"). Trained on the cluster with
-hpc/segmentation_final.sbatch; `make x5` re-scores the test sets.
+Design: docs/experiment_log.md ("robust_segmentation clarification"). Trained on the cluster with
+hpc/segmentation_final.sbatch; `make robust_segmentation` re-scores the test sets.
 """
 import argparse
 from pathlib import Path
@@ -64,7 +64,7 @@ def measure_rows(model, rows, root, config, device, adapt):
 
 
 def fit_classifier(model, rows, root, config, device, classifier_config):
-    """The Baseline A recipe (C by grouped cross-validation, Youden cutoff) on this U-Net's
+    """The measurement_baseline recipe (C by grouped cross-validation, Youden cutoff) on this U-Net's
     measurements of the development photos. Each split is adapted on its own photos."""
     parts = []
     for split in DEVELOPMENT_SPLITS:
@@ -74,8 +74,8 @@ def fit_classifier(model, rows, root, config, device, classifier_config):
     return {"model": result.model, "threshold": result.threshold, "best_c": result.best_c}
 
 
-def compare_with_baseline_a(measurements, score, baseline, n_bootstrap, seed):
-    """For each test set: AUC of our score minus AUC of the frozen Baseline A score on the same
+def compare_with_measurement_baseline(measurements, score, baseline, n_bootstrap, seed):
+    """For each test set: AUC of our score minus AUC of the frozen measurement_baseline score on the same
     photos, with a paired bootstrap over patient groups. measurements holds only labelled photos,
     in the same order as score."""
     table = measurements.assign(score=score)
@@ -124,10 +124,10 @@ def fit_final_classifier(study, root=PREPARED_ROOT, device=None, splits_dir=COMM
 
 def freeze_final(study, manifest=None):
     """Record the commit and the fingerprints of the weights, the classifier, the split and the
-    Baseline A scores used in the comparison."""
+    measurement_baseline scores used in the comparison."""
     folder = model_directory(study)
     files = {"segmentation_weights": folder / "best.pt", "classifier": folder / "classifier.joblib",
-             "common_split": COMMON_SPLIT_DIR / "all.csv", "baseline_a_scores": REPO_ROOT / study["baseline_scores"]}
+             "common_split": COMMON_SPLIT_DIR / "all.csv", "measurement_baseline_scores": REPO_ROOT / study["baseline_scores"]}
     missing = [str(path) for path in files.values() if not path.is_file()]
     if missing:
         raise FileNotFoundError(f"Not finished: {missing}")
@@ -144,7 +144,7 @@ def score_test_sets(study, out_dir, root=PREPARED_ROOT, device=None, splits_dir=
     weights = REPO_ROOT / files["segmentation_weights"]["path"]
     model = load_model(weights.parent, config["encoder"], device)
     classifier = joblib.load(REPO_ROOT / files["classifier"]["path"])
-    baseline = pd.read_csv(REPO_ROOT / files["baseline_a_scores"]["path"])
+    baseline = pd.read_csv(REPO_ROOT / files["measurement_baseline_scores"]["path"])
     features = yaml.safe_load((REPO_ROOT / study["classifier_config"]).read_text())["features"]
 
     # measure with adaptation (the method) and without (only to describe the difference)
@@ -158,7 +158,7 @@ def score_test_sets(study, out_dir, root=PREPARED_ROOT, device=None, splits_dir=
     score = classifier["model"].predict_proba(main[features])[:, 1]
     n = study["n_bootstrap"]
     seed = study["bootstrap_seed"]
-    comparison = compare_with_baseline_a(main, score, baseline, n, seed)
+    comparison = compare_with_measurement_baseline(main, score, baseline, n, seed)
 
     tables = []
     for split, part in main.groupby("split", sort=False):

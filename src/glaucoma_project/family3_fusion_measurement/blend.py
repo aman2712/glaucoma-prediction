@@ -1,4 +1,4 @@
-"""The two-step blend (P01b, X7): logistic regression on an image score and the three ratios."""
+"""The two-step blend (score_blend, robust_blend): logistic regression on an image score and the three ratios."""
 from sklearn.metrics import roc_auc_score
 
 from glaucoma_project.baselines.measurements_model.classification.baseline import cross_validated_auc, make_model
@@ -18,7 +18,7 @@ def development_table(logits_by_seed, measurements):
 
 
 def choose_regularisation(table, c_grid, n_folds, seed):
-    """The C with the best grouped cross-validated AUC (same rule as Baseline A)."""
+    """The C with the best grouped cross-validated AUC (same rule as measurement_baseline)."""
     auc_by_c = {c: cross_validated_auc(make_model(c), table, FEATURES, n_folds, seed) for c in c_grid}
     return float(max(auc_by_c, key=auc_by_c.get))
 

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from glaucoma_project import REPO_ROOT
 
-MANIFEST = REPO_ROOT / "docs" / "frozen_baseline_a.json"
+MANIFEST = REPO_ROOT / "docs" / "frozen_measurement_baseline_original_split.json"
 
 
 def sha256_file(path):

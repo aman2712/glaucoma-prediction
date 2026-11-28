@@ -1,6 +1,6 @@
-"""P01: the same CNN with and without the three ratios as extra inputs, 5 seeds each.
+"""ratio_inputs: the same CNN with and without the three ratios as extra inputs, 5 seeds each.
 
-The runs are trained on the cluster with hpc/p01_train.sbatch.
+The runs are trained on the cluster with hpc/ratio_inputs_train.sbatch.
 The analysis of the saved scores is in shared/analysis.py.
 """
 import argparse
@@ -18,8 +18,8 @@ from glaucoma_project.shared.files import read_table
 from glaucoma_project.shared.freeze import freeze, read_record
 from glaucoma_project.shared.runtime import pick_device
 
-STUDY_CONFIG = REPO_ROOT / "configs" / "p01.yaml"
-MANIFEST = REPO_ROOT / "docs" / "frozen_p01.json"
+STUDY_CONFIG = REPO_ROOT / "configs" / "ratio_inputs.yaml"
+MANIFEST = REPO_ROOT / "docs" / "frozen_ratio_inputs.json"
 TEST_PARTITIONS = ("in_domain_test", "external_test")
 
 

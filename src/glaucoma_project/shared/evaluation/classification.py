@@ -1,4 +1,4 @@
-"""Baseline A's classification metrics, with bootstrap intervals over images."""
+"""measurement_baseline's classification metrics, with bootstrap intervals over images."""
 import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score, roc_curve

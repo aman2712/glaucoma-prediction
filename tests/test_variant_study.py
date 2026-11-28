@@ -32,7 +32,7 @@ def partitions_with_two_cameras(common_split):
 
 @pytest.fixture
 def study(export, common_split, tmp_path):
-    for name, run_name in [("variant", "x9_variant"), ("baseline", "p01_image_only")]:
+    for name, run_name in [("variant", "x9_variant"), ("baseline", "photo_only")]:
         (tmp_path / f"{name}.yaml").write_text(yaml.safe_dump({**RECIPE, "run_name": run_name}))
     return {"name": "x9", "variant_config": str(tmp_path / "variant.yaml"),
             "baseline_config": str(tmp_path / "baseline.yaml"), "baseline_scores": str(tmp_path / "baseline_scores"),
@@ -139,7 +139,7 @@ def test_the_analysis_compares_variant_and_baseline_on_each_test_set(study, trai
         for partition in vs.TEST_PARTITIONS:
             table = pd.read_csv(out / f"x9_variant_seed{seed}_{partition}.csv")
             table["logit"] = np.random.default_rng(seed).standard_normal(len(table))
-            table.to_csv(base / f"p01_image_only_seed{seed}_{partition}.csv", index=False)
+            table.to_csv(base / f"photo_only_seed{seed}_{partition}.csv", index=False)
 
     tables = vs.analyse_study(study, out, tmp_path / "analysis")
     assert set(tables["primary"].partition) == set(vs.TEST_PARTITIONS)

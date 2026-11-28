@@ -1,4 +1,4 @@
-"""Tables for E24 to E29 from the finished runs: one row per run, the mean and spread over seeds
+"""Tables for the six variants of Indira's CNN study from the finished runs: one row per run, the mean and spread over seeds
 for each experiment, and the per-seed difference of each controlled pair. An optional selection
 file lists the run folders to use, chosen before looking at the scores.
 """
@@ -10,8 +10,8 @@ import pandas as pd
 
 METRICS = ["auroc", "average_precision", "sensitivity", "specificity", "brier", "log_loss"]
 SEEDS = {2440, 2441, 2442}
-# (changed experiment, its control): E1 vs E0 is E25 vs E24, and so on
-PAIRS = [("E1", "E0"), ("E2", "E0"), ("E3", "E0"), ("E4", "E3"), ("E5", "E4")]
+# (changed experiment, its control)
+PAIRS = [("last_block", "resnet_reference"), ("efficientnet", "resnet_reference"), ("ratio_head", "resnet_reference"), ("ratio_fusion", "ratio_head"), ("strong_colour", "ratio_fusion")]
 
 
 def check_selection(runs_dir, selected):

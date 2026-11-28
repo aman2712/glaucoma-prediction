@@ -1,10 +1,10 @@
-"""E31: score the three-seed EfficientNet (E2) and ResNet-18 (E0) ensembles once on both test sets.
+"""efficientnet_test: score the three-seed efficientnet and resnet_reference ensembles once on both test sets.
 
 Two steps: prepare (fix the runs and the validation cutoffs), then evaluate on the cluster with
 hpc/ensemble_test.sbatch.
 
 Each ensemble averages its three seeds (mean logit of the probabilities). The cutoff of each
-ensemble comes from CHAKSU validation only. --historical adds the saved scores of Baseline B's
+ensemble comes from CHAKSU validation only. --historical adds the saved scores of photo_baseline's
 original run as a third comparator.
 """
 import argparse
@@ -30,11 +30,11 @@ from glaucoma_project.shared.evaluation.screening import metric_values, select_t
 from glaucoma_project.shared.files import write_json
 from glaucoma_project.shared.runtime import pick_device
 
-ARMS = ["E0", "E2"]
+ARMS = ["resnet_reference", "efficientnet"]
 SEEDS = [2440, 2441, 2442]
 TEST_PARTITIONS = ["in_domain_test", "external_test"]
 TARGET_SENSITIVITY = 0.9
-HISTORICAL_THRESHOLD = 0.00786661822348833  # Baseline B's original cutoff
+HISTORICAL_THRESHOLD = 0.00786661822348833  # photo_baseline's original cutoff
 BOOTSTRAP_SEED = 151126
 BOOTSTRAP_RESAMPLES = 2000
 BOOTSTRAP_METRICS = ["auroc", "average_precision", "sensitivity", "specificity", "balanced_accuracy", "brier"]
@@ -111,13 +111,13 @@ def quantiles(values):
 
 
 def bootstrap(predictions, thresholds, seed, iterations):
-    """Intervals for each model's metrics, and for E2's AUC minus every other model's, from the
+    """Intervals for each model's metrics, and for efficientnet's AUC minus every other model's, from the
     same resampled patient groups."""
     y, groups, scores = aligned_scores(predictions)
     names = list(scores)
     rng = np.random.default_rng(seed)
     samples = {name: {metric: [] for metric in BOOTSTRAP_METRICS} for name in names}
-    differences = {name: [] for name in names if name != "E2"}
+    differences = {name: [] for name in names if name != "efficientnet"}
     for _ in range(iterations):
         rows = np.concatenate([groups[i] for i in rng.integers(0, len(groups), len(groups))])
         if len(np.unique(y[rows])) < 2:
@@ -127,7 +127,7 @@ def bootstrap(predictions, thresholds, seed, iterations):
             for metric in BOOTSTRAP_METRICS:
                 samples[name][metric].append(values[name][metric])
         for name in differences:
-            differences[name].append(values["E2"]["auroc"] - values[name]["auroc"])
+            differences[name].append(values["efficientnet"]["auroc"] - values[name]["auroc"])
 
     intervals = []
     for name in names:
@@ -140,8 +140,8 @@ def bootstrap(predictions, thresholds, seed, iterations):
     paired = []
     for name, values in differences.items():
         low, high = quantiles(values)
-        estimate = roc_auc_score(y, scores["E2"]) - roc_auc_score(y, scores[name])
-        paired.append({"comparison": f"E2 minus {name}", "metric": "auroc", "estimate": estimate,
+        estimate = roc_auc_score(y, scores["efficientnet"]) - roc_auc_score(y, scores[name])
+        paired.append({"comparison": f"efficientnet minus {name}", "metric": "auroc", "estimate": estimate,
                        "lower_95": low, "upper_95": high, "valid_resamples": len(values),
                        "analysis_groups": len(groups)})
     return pd.DataFrame(intervals), pd.DataFrame(paired)
@@ -179,9 +179,9 @@ def evaluate(out, root, device):
         if protocol["historical"]:
             historical = pd.read_csv(protocol["historical"][partition])
             if set(historical.image_id) != set(rows.image_id):
-                raise ValueError("Baseline B's saved scores cover different photos")
-            predictions["historical_B"] = attach_metadata(historical[["image_id", "label", "probability"]], rows)
-            thresholds["historical_B"] = protocol["historical_threshold"]
+                raise ValueError("photo_baseline's saved scores cover different photos")
+            predictions["photo_baseline_original"] = attach_metadata(historical[["image_id", "label", "probability"]], rows)
+            thresholds["photo_baseline_original"] = protocol["historical_threshold"]
 
         for name, table in predictions.items():
             table.to_csv(dest / f"{partition}_{name}_predictions.csv", index=False)

@@ -1,2 +1,2 @@
-"""Family 3, fusion and measurement quality: photo + ratios (P01, P01b, X7), robust measurements (X5)
-and rescaling the ratios per dataset (X1)."""
+"""Family 3, fusion and measurement quality: photo + ratios (ratio_inputs, score_blend, robust_blend),
+robust measurements (robust_segmentation) and rescaling the ratios per dataset (ratio_rescaling)."""

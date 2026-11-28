@@ -1,5 +1,5 @@
 #!/bin/bash
-# E30: 5 folds x 2 networks (E0, E2) x 3 seeds = 30 trainings, each scoring its held-out fold.
+# efficientnet_resplit: 5 folds x 2 networks (resnet_reference, efficientnet) x 3 seeds = 30 trainings, each scoring its held-out fold.
 # First fix the folds once with the "prepare" step of grouped_cv.py.
 # Then submit from the repository root:
 #   sbatch --export=ALL,STUDY=runs/grouped_cv hpc/grouped_cv.sbatch

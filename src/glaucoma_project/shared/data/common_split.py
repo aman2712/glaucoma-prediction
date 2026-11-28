@@ -1,7 +1,7 @@
 """The one split every model uses, saved in splits/.
 
 It is the data pipeline's split plus the extra patient grouping from effective_splits.py. It was
-written once and committed, so no model recomputes it. `make check-split` checks that your
+written once and committed, so no model recomputes it. `make check_split` checks that your
 prepared data gives the same split.
 """
 import argparse

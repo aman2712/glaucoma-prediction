@@ -28,13 +28,13 @@ used for training or for picking any setting.
 
 ## What the models do
 
-- **Baseline A, the measurements.** A U-Net outlines the optic disc and the cup inside it.
+- **measurement_baseline.** A U-Net outlines the optic disc and the cup inside it.
   From the outlines we compute three cup-to-disc ratios. A bigger cup compared with the disc is
   the classic sign of glaucoma. A logistic regression turns the three ratios into a score.
-- **Baseline B, the whole photo.** A ResNet-18 looks at the photo and outputs a score directly,
+- **photo_baseline.** A ResNet-18 looks at the photo and outputs a score directly,
   with no measurements.
-- **Main method, robust measurements (X5).** Same as Baseline A, but the U-Net is trained on
-  photos that we randomly resize and recolour. That way it learns to outline the disc and cup
+- **robust_segmentation, the main method.** Same as measurement_baseline, but the U-Net is trained
+  on photos that we randomly resize and recolour. That way it learns to outline the disc and cup
   on cameras it hasn't seen. It also re-estimates some internal statistics (batch norm) from
   the new photos, without their labels. That step made no measurable difference. The classifier
   on top is unchanged.
@@ -46,11 +46,11 @@ healthy eye. 1.0 is perfect and 0.5 is a coin flip. Brackets show the 95% confid
 
 | Model | CHAKSU test | PAPILA (new hospital) |
 |---|---:|---:|
-| Baseline A, measurements | 0.943 [0.898, 0.976] | 0.731 [0.663, 0.791] |
-| Baseline B, whole photo | 0.792 | 0.736 |
-| **Main method, robust measurements (X5)** | 0.932 | **0.823** |
+| measurement_baseline | 0.943 [0.898, 0.976] | 0.731 [0.663, 0.791] |
+| photo_baseline | 0.792 | 0.736 |
+| **robust_segmentation (main method)** | 0.932 | **0.823** |
 
-On the new hospital, the main method beats Baseline A by **+0.092 [+0.036, +0.151]**. The
+On the new hospital, the main method beats measurement_baseline by **+0.092 [+0.036, +0.151]**. The
 whole interval is above zero. On CHAKSU the two are tied (−0.011 [−0.040, +0.015]).
 
 What we learned:
@@ -63,20 +63,20 @@ What we learned:
    with the expert outlines (Dice) from 0.80 to 0.93 for the disc and from 0.46 to 0.54 for the
    cup.
 4. **Adding the measurements to the photo network did not help.** We tried this three ways and
-   none showed a gain: measurements as extra input (E13), a learned blend (E14, E23), and a
-   network trained to predict the ratios too (E27, E28).
+   none showed a gain: measurements as extra input (ratio_inputs), a learned blend (score_blend,
+   robust_blend), and a network trained to predict the ratios too (ratio_head, ratio_fusion).
 5. **A better photo network did not fix the new hospital either.** EfficientNet beat ResNet-18
-   during development, but not on PAPILA (E30, E31).
+   during development, but not on PAPILA (efficientnet_resplit, efficientnet_test).
 
 ## Limits
 
-- Both test sets had already been used by earlier experiments when X5 was designed. So the
-  PAPILA gain is exploratory. A new, unseen dataset is needed to confirm it.
-- X5 is one trained network. The confidence interval doesn't cover what happens with a
-  different random seed.
-- The score cutoff picked on CHAKSU doesn't suit PAPILA. On PAPILA, X5 catches 51% of glaucoma
-  eyes and clears 98% of healthy ones. A real screening program would need a cutoff tuned for
-  its own population.
+- Both test sets had already been used by earlier experiments when robust_segmentation was
+  designed. So the PAPILA gain is exploratory. A new, unseen dataset is needed to confirm it.
+- robust_segmentation is one trained network. The confidence interval doesn't cover what happens
+  with a different random seed.
+- The score cutoff picked on CHAKSU doesn't suit PAPILA. On PAPILA, robust_segmentation catches
+  51% of glaucoma eyes and clears 98% of healthy ones. A real screening program would need a cutoff
+  tuned for its own population.
 - We only have two datasets, both small (51 and 87 glaucoma eyes in the test sets). The models
   were never tested in a clinic.
 
@@ -88,11 +88,11 @@ next step. The write-ups give the details:
 
 | Topic | Write-up |
 |---|---|
-| Baseline A and the PAPILA diagnosis | [`docs/baseline_a.md`](docs/baseline_a.md) |
-| Baseline B | [`docs/image_model.md`](docs/image_model.md) |
-| Measurements added to the photo network (P01, P01b) | [`docs/combined_model.md`](docs/combined_model.md) |
-| Seven attempts to fix the new-hospital drop (X1 to X7, includes the main method) | [`docs/x_series.md`](docs/x_series.md) |
-| Indira's photo-network study (EfficientNet, anatomy supervision, E24-E31) | [`docs/anatomy_cnn.md`](docs/anatomy_cnn.md) |
+| measurement_baseline and the PAPILA diagnosis | [`docs/measurement_baseline.md`](docs/measurement_baseline.md) |
+| photo_baseline | [`docs/photo_baseline.md`](docs/photo_baseline.md) |
+| Measurements added to the photo network (ratio_inputs, score_blend) | [`docs/combined_model.md`](docs/combined_model.md) |
+| The seven shift studies: attempts to fix the new-hospital drop, including the main method | [`docs/shift_studies.md`](docs/shift_studies.md) |
+| Indira's CNN study (EfficientNet, anatomy supervision) | [`docs/anatomy_cnn.md`](docs/anatomy_cnn.md) |
 
 ## Repository layout
 
@@ -100,11 +100,11 @@ next step. The write-ups give the details:
 src/glaucoma_project/
   shared/                      data loading, evaluation, freezing, run records
   baselines/
-    measurements_model/        Baseline A: U-Net outlines, cup-to-disc ratios, classifier
-    image_model/               Baseline B: whole-photo CNN
-  family1_image_classifier/    photo model variants (X2-X4), EfficientNet checks (E30, E31)
-  family2_anatomy_guided/      anatomy-supervised CNN (E24-E29), outline-and-classify network (X6)
-  family3_fusion_measurement/  fusion (P01, P01b, X7), robust measurements (X5), rescaling (X1)
+    measurements_model/        measurement_baseline: U-Net outlines, cup-to-disc ratios, classifier
+    image_model/               photo_baseline: whole-photo CNN
+  family1_image_classifier/    disc_crop, colour_augment, dinov2, efficientnet_resplit, efficientnet_test
+  family2_anatomy_guided/      Indira's CNN variants (resnet_reference to strong_colour), multitask
+  family3_fusion_measurement/  ratio_inputs, score_blend, robust_blend, robust_segmentation, ratio_rescaling
 configs/                       settings for each experiment (YAML)
 splits/                        the fixed patient-level split
 data_pipeline/                 how the raw datasets are prepared and split
@@ -119,17 +119,17 @@ hpc/                           job scripts for the university GPU cluster
 You need Python 3.11 or newer. Training needs a GPU; the tests and the notebooks don't.
 
 ```bash
-make setup        # create .venv and install the project
-make test         # 184 tests, no patient data needed
+make setup                 # create .venv and install the project
+make test                  # 184 tests, no patient data needed
 ```
 
 To use the real data, download CHAKSU and PAPILA and prepare them as described in
 [`data_pipeline/README.md`](data_pipeline/README.md). Then:
 
 ```bash
-make check-split  # your prepared data gives the committed split
-make baseline-a   # re-score Baseline A on both test sets: AUC 0.943 and 0.731 (a few minutes)
-make x5           # re-score X5 on both test sets: AUC 0.932 and 0.823 (on the cluster)
+make check_split           # your prepared data gives the committed split
+make measurement_baseline  # re-score measurement_baseline on both test sets: AUC 0.943 and 0.731 (a few minutes)
+make robust_segmentation   # re-score robust_segmentation on both test sets: AUC 0.932 and 0.823 (on the cluster)
 ```
 
 The notebooks in `notebooks/` walk through each model with its saved results. Training jobs for the
@@ -141,5 +141,5 @@ model is scored on a test set, its commit, settings and file fingerprints are re
 retraining on a different GPU can still change the numbers slightly.
 
 The code was simplified after the experiments ran (tag `pre-rewrite` is the version that produced
-them). The simplified code gives the same results: Baseline A, X5, X1 and P01b were re-run and
+them). The simplified code gives the same results: measurement_baseline, robust_segmentation, ratio_rescaling and score_blend were re-run and
 match the saved results exactly.

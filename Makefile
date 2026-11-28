@@ -3,11 +3,11 @@
 PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python)
 
 help:
-	@echo "make setup        create .venv and install the project"
-	@echo "make test         run the tests (no patient data needed)"
-	@echo "make check-split  check your prepared data gives the committed split"
-	@echo "make baseline-a   re-score Baseline A on both test sets (a few minutes)"
-	@echo "make x5           re-score X5 on both test sets (on the cluster, needs its weights)"
+	@echo "make setup                 create .venv and install the project"
+	@echo "make test                  run the tests (no patient data needed)"
+	@echo "make check_split           check your prepared data gives the committed split"
+	@echo "make measurement_baseline  re-score measurement_baseline on both test sets (a few minutes)"
+	@echo "make robust_segmentation   re-score robust_segmentation on both test sets (on the cluster)"
 
 setup:
 	python3 -m venv .venv
@@ -17,14 +17,14 @@ setup:
 test:
 	$(PYTHON) -m pytest -q
 
-check-split:
+check_split:
 	$(PYTHON) -m glaucoma_project.shared.data.common_split --check
 
-baseline-a:
+measurement_baseline:
 	$(PYTHON) -m glaucoma_project.baselines.measurements_model.final_evaluation
 
-x5:
-	$(PYTHON) -m glaucoma_project.family3_fusion_measurement.robust_final configs/x5.yaml score \
-		--out runs/reproduce/x5_$$(date +%Y%m%d_%H%M%S)
+robust_segmentation:
+	$(PYTHON) -m glaucoma_project.family3_fusion_measurement.robust_final configs/robust_segmentation.yaml score \
+		--out runs/reproduce/robust_segmentation_$$(date +%Y%m%d_%H%M%S)
 
-.PHONY: help setup test check-split baseline-a x5
+.PHONY: help setup test check_split measurement_baseline robust_segmentation

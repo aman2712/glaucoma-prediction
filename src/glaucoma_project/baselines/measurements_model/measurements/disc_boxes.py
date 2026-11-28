@@ -1,4 +1,4 @@
-"""Square crop boxes around the predicted optic disc, for X2.
+"""Square crop boxes around the predicted optic disc, for disc_crop.
 
 Each camera shows the disc at a different size. Cutting a square whose side is a fixed multiple of
 the disc size puts every camera on the same scale. Photos with no disc found keep the whole photo.

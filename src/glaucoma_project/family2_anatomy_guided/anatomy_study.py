@@ -1,4 +1,4 @@
-"""Train one experiment of Indira's CNN study (E24 to E29; her IDs E0 to E5) on the development data.
+"""Train one of the six variants of Indira's CNN study on the development data.
 
 Runs on the cluster with hpc/anatomy_train.sbatch (all 18 runs).
 
@@ -32,7 +32,7 @@ from glaucoma_project.shared.runtime import environment_record, pick_device, set
 CONFIG_PATH = REPO_ROOT / "configs" / "anatomy_cnn.yaml"
 RUNS_DIR = REPO_ROOT / "runs" / "anatomy_cnn"
 STANDARD_JITTER = (0.10, 0.10, 0.05)  # brightness, contrast, saturation
-STRONG_JITTER = (0.30, 0.30, 0.15)    # E29
+STRONG_JITTER = (0.30, 0.30, 0.15)    # strong_colour
 MAX_GRAD_NORM = 5.0
 TIE_TOLERANCE = 1e-8
 
@@ -42,7 +42,7 @@ def load_experiment(experiment, seed, path=CONFIG_PATH):
     plan = yaml.safe_load(Path(path).read_text())
     entry = plan["experiments"][experiment]
     config = {**plan["base"], **entry["changes"], "seed": seed, "experiment": experiment,
-              "name": entry["name"], "hypothesis": entry["hypothesis"]}
+              "name": experiment, "hypothesis": entry["hypothesis"]}
     if config["fusion"] and not config["auxiliary"]:
         raise ValueError("Fusion needs the ratio head (auxiliary)")
     if config["partial"] and config["model_name"] != "resnet18":

@@ -27,7 +27,7 @@ def test_runs_with_different_labels_are_refused():
 
 def test_identical_models_have_zero_difference():
     scores = make_scores()
-    intervals, difference = bootstrap({"E0": scores, "E2": scores}, {"E0": 0.5, "E2": 0.5}, 9, 30)
+    intervals, difference = bootstrap({"resnet_reference": scores, "efficientnet": scores}, {"resnet_reference": 0.5, "efficientnet": 0.5}, 9, 30)
     assert len(intervals) == 12  # 2 models x 6 metrics
     assert float(difference.iloc[0].estimate) == 0.0
     assert float(difference.iloc[0].lower_95) == 0.0

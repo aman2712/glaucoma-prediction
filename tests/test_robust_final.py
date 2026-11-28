@@ -13,7 +13,7 @@ from test_robust_segmentation import SIZE, write_rows
 
 CPU = torch.device("cpu")
 CONFIG = {"batch_size": 2, "num_workers": 0}
-BASELINE_A = {"features": ["vcdr", "hcdr", "area_cdr"], "c_grid": [1.0], "cv_folds": 2, "n_bootstrap": 20, "seed": 0}
+MEASUREMENT_BASELINE = {"features": ["vcdr", "hcdr", "area_cdr"], "c_grid": [1.0], "cv_folds": 2, "n_bootstrap": 20, "seed": 0}
 
 
 class StubNet(nn.Module):
@@ -74,7 +74,7 @@ def test_adaptation_does_not_change_the_model_passed_in(tmp_path):
 
 def test_the_classifier_is_fitted_on_development_measurements(tmp_path):
     _, table = rows_with_labels(tmp_path)
-    fitted = rf.fit_classifier(StubNet(), table, tmp_path, CONFIG, CPU, BASELINE_A)
+    fitted = rf.fit_classifier(StubNet(), table, tmp_path, CONFIG, CPU, MEASUREMENT_BASELINE)
     assert set(fitted) == {"model", "threshold", "best_c"}
     assert 0 <= fitted["threshold"] <= 1
     new = pd.DataFrame({"vcdr": [0.3], "hcdr": [0.3], "area_cdr": [0.1]})
@@ -92,7 +92,7 @@ def test_the_comparison_pairs_by_image_id_and_reports_both_aucs():
     # the baseline table is in reverse order, so the code has to match by image ID
     baseline = pd.DataFrame({"image_id": names[::-1], "split": "external_test", "source": "predicted",
                              "binary_label": label[::-1], "score": poor[::-1]})
-    row = rf.compare_with_baseline_a(measurements, good, baseline, n_bootstrap=50, seed=0).iloc[0]
+    row = rf.compare_with_measurement_baseline(measurements, good, baseline, n_bootstrap=50, seed=0).iloc[0]
     assert row.split == "external_test"
     assert row.n == 80
     assert row.auc_a > row.auc_b
@@ -106,7 +106,7 @@ def test_a_missing_baseline_score_is_an_error():
     baseline = pd.DataFrame({"image_id": names[:3], "split": "external_test", "source": "predicted",
                              "binary_label": [0.0, 1.0, 0.0], "score": [0.1, 0.9, 0.2]})
     with pytest.raises(ValueError, match="baseline"):
-        rf.compare_with_baseline_a(measurements, np.array([0.1, 0.9, 0.2, 0.8]), baseline, 20, 0)
+        rf.compare_with_measurement_baseline(measurements, np.array([0.1, 0.9, 0.2, 0.8]), baseline, 20, 0)
 
 
 def test_scoring_runs_end_to_end_once_and_writes_every_table(tmp_path, monkeypatch):
@@ -123,15 +123,15 @@ def test_scoring_runs_end_to_end_once_and_writes_every_table(tmp_path, monkeypat
     baseline = table[table.split.isin(rf.TEST_SPLITS)][["image_id", "split", "binary_label"]]
     baseline = baseline.assign(source="predicted", score=0.3 + 0.4 * baseline.binary_label)
     baseline.to_csv(tmp_path / "baseline_scores.csv", index=False)
-    joblib.dump(rf.fit_classifier(StubNet(), table, tmp_path, CONFIG, CPU, BASELINE_A), tmp_path / "classifier.joblib")
+    joblib.dump(rf.fit_classifier(StubNet(), table, tmp_path, CONFIG, CPU, MEASUREMENT_BASELINE), tmp_path / "classifier.joblib")
     (tmp_path / "variant.yaml").write_text(yaml.safe_dump({"run_name": "x9", "encoder": "resnet18", **CONFIG}))
-    (tmp_path / "classifier.yaml").write_text(yaml.safe_dump(BASELINE_A))
+    (tmp_path / "classifier.yaml").write_text(yaml.safe_dump(MEASUREMENT_BASELINE))
     study = {"name": "x9", "final_seed": 1, "variant_config": str(tmp_path / "variant.yaml"),
              "classifier_config": str(tmp_path / "classifier.yaml"), "n_bootstrap": 20, "bootstrap_seed": 0,
              "runs_dir": str(tmp_path / "runs")}
     record = {"files": {"segmentation_weights": {"path": str(tmp_path / "best.pt")},
                         "classifier": {"path": str(tmp_path / "classifier.joblib")},
-                        "baseline_a_scores": {"path": str(tmp_path / "baseline_scores.csv")}}}
+                        "measurement_baseline_scores": {"path": str(tmp_path / "baseline_scores.csv")}}}
     monkeypatch.setattr(rf, "read_record", lambda manifest: record)
     monkeypatch.setattr(rf, "load_model", lambda *args, **kwargs: StubNet())
 

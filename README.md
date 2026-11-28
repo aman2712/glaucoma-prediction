@@ -120,7 +120,7 @@ You need Python 3.11 or newer. Training needs a GPU; the tests and the notebooks
 
 ```bash
 make setup                 # create .venv and install the project
-make test                  # 195 tests, no patient data needed
+make test                  # 201 tests, no patient data needed
 ```
 
 To use the real data, download CHAKSU and PAPILA and prepare them as described in

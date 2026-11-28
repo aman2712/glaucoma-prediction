@@ -90,7 +90,7 @@ next step. The write-ups give the details:
 |---|---|
 | measurement_baseline and the PAPILA diagnosis | [`docs/measurement_baseline.md`](docs/measurement_baseline.md) |
 | photo_baseline | [`docs/photo_baseline.md`](docs/photo_baseline.md) |
-| Measurements added to the photo network (ratio_inputs, score_blend) | [`docs/combined_model.md`](docs/combined_model.md) |
+| Measurements added to the photo network (ratio_inputs, score_blend) | [`docs/ratio_inputs.md`](docs/ratio_inputs.md) |
 | The seven shift studies: attempts to fix the new-hospital drop, including the main method | [`docs/shift_studies.md`](docs/shift_studies.md) |
 | Indira's CNN study (EfficientNet, anatomy supervision) | [`docs/anatomy_cnn.md`](docs/anatomy_cnn.md) |
 

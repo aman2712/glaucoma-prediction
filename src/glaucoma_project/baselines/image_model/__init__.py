@@ -1,5 +1,5 @@
-"""Image-only baseline: a pretrained CNN that sees the fundus photograph and nothing else.
+"""Baseline B: a pretrained CNN that sees only the photo.
 
-No expert masks, measurements, expert votes, camera IDs or clinical covariates enter the
-model. Labels and identities are used only for training and auditing.
+No masks, measurements, expert votes, camera names or clinical data go into the model. Labels and
+IDs are only used for training and for checking the data.
 """

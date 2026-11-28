@@ -69,5 +69,5 @@ def test_a_network_never_scores_images_it_was_trained_on(development, export, tm
 
 def test_training_for_too_few_epochs_is_refused(development, export):
     root, _ = export
-    with pytest.raises(ValueError, match="must exceed warmup_epochs"):
+    with pytest.raises(ValueError, match="more than warmup_epochs"):
         train_for_epochs(development, root, RECIPE, CPU, epochs=1)

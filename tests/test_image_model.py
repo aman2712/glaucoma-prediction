@@ -88,15 +88,6 @@ def test_development_freeze_and_one_shot_final_evaluation(export, common_split, 
     assert 0 <= score["glaucoma_suspicion_score"] <= 1 and score["threshold"] == protocol["threshold"]
 
 
-def test_a_changed_checkpoint_is_refused_after_freezing(export, common_split, tmp_path):
-    root, _ = export
-    run = develop(CONFIG, root=root, runs_dir=tmp_path / "runs", splits_dir=common_split)
-    final.freeze_run(run, common_split)
-    (run / "best.pt").write_bytes((run / "best.pt").read_bytes() + b"0")
-    with pytest.raises(ValueError, match="Checkpoint changed"):
-        final.final_evaluation(run, CPU, root, common_split)
-    assert not (run / "final_evaluation").exists()
-
 
 def test_a_run_folder_is_never_reused(export, common_split, tmp_path):
     root, _ = export

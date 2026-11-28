@@ -1,35 +1,38 @@
-"""One pass over a data loader: training or evaluation."""
+"""One pass over a loader, for training or for scoring."""
 import pandas as pd
 import torch
 from torch import nn
-from torch.utils.data import DataLoader
 
 MAX_GRAD_NORM = 5.0
 
 
-def set_training_mode(model: nn.Module, head_only: bool = False) -> None:
-    """Train mode, except that BatchNorm layers always stay in eval mode (keeping the pretrained
-    statistics stable on a small, imbalanced dataset) and the whole model does when only the
-    head is trained."""
-    model.eval() if head_only else model.train()
-    for module in model.modules():
-        if isinstance(module, nn.modules.batchnorm._BatchNorm):
-            module.eval()
+def set_training_mode(model, head_only=False):
+    """Put the model in training mode, but keep every batch-norm layer in eval mode, so the
+    pretrained statistics don't drift on our small, unbalanced data. When only the last layer is
+    trained, the whole backbone stays in eval mode."""
+    if head_only:
+        model.eval()
+    else:
+        model.train()
+    for layer in model.modules():
+        if isinstance(layer, nn.modules.batchnorm._BatchNorm):
+            layer.eval()
 
 
-def _forward(model: nn.Module, inputs, device: torch.device) -> torch.Tensor:
-    """Logits for a batch: images alone, or images with measurements when the loader supplies both."""
+def get_logits(model, inputs, device):
+    """inputs is either the images, or (images, measurements) for the combined model."""
     if isinstance(inputs, (list, tuple)):
-        return model(*(part.to(device) for part in inputs)).reshape(-1)
+        parts = [part.to(device) for part in inputs]
+        return model(*parts).reshape(-1)
     return model(inputs.to(device)).reshape(-1)
 
 
-def run_epoch(model: nn.Module, loader: DataLoader, device: torch.device, optimizer=None,
-              head_only: bool = False) -> tuple[float, pd.DataFrame]:
-    """Mean BCE loss and per-image logits and probabilities over the loader; trains if given an optimizer.
+def run_epoch(model, loader, device, optimizer=None, head_only=False):
+    """Go through the loader once. Trains if an optimizer is given.
+    Returns the mean loss and a table with every image's logit and probability.
 
-    The loss is unweighted: class imbalance is handled by ranking metrics and the threshold,
-    not by reweighting, so probabilities reflect the training prevalence.
+    The loss is not weighted by class. The imbalance is handled by using AUC and by choosing the
+    cutoff, so the probabilities reflect how common glaucoma is in the training data.
     """
     training = optimizer is not None
     if training:
@@ -37,14 +40,15 @@ def run_epoch(model: nn.Module, loader: DataLoader, device: torch.device, optimi
     else:
         model.eval()
     criterion = nn.BCEWithLogitsLoss()
-    total_loss, labels, logit_values, image_ids = 0.0, [], [], []
+    total_loss = 0.0
+    labels, logit_values, image_ids = [], [], []
     with torch.set_grad_enabled(training):
         for inputs, targets, ids in loader:
             targets = targets.to(device)
-            logits = _forward(model, inputs, device)
+            logits = get_logits(model, inputs, device)
             loss = criterion(logits, targets)
             if not torch.isfinite(loss):
-                raise FloatingPointError("Non-finite loss")
+                raise FloatingPointError("The loss became infinite or NaN")
             if training:
                 optimizer.zero_grad(set_to_none=True)
                 loss.backward()
@@ -55,8 +59,10 @@ def run_epoch(model: nn.Module, loader: DataLoader, device: torch.device, optimi
             logit_values.extend(logits.detach().cpu().double().tolist())
             image_ids.extend(ids)
     if not labels:
-        raise ValueError("Empty data loader")
+        raise ValueError("The loader was empty")
+
     logit_values = torch.tensor(logit_values, dtype=torch.float64)
-    return total_loss / len(labels), pd.DataFrame(
-        {"image_id": image_ids, "label": labels, "probability": torch.sigmoid(logit_values).tolist(),
-         "logit": logit_values.tolist()})
+    table = pd.DataFrame({"image_id": image_ids, "label": labels,
+                          "probability": torch.sigmoid(logit_values).tolist(),
+                          "logit": logit_values.tolist()})
+    return total_loss / len(labels), table

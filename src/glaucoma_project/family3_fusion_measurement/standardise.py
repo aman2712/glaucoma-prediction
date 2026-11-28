@@ -1,15 +1,14 @@
-"""Per-group standardisation of the cup-to-disc ratios (experiment X1).
+"""Rescale the cup-to-disc ratios within each dataset (X1).
 
-Experts of different datasets draw cups of different sizes, so a ratio of 0.5 means something
-different in each. Each group's ratios are rescaled with that group's own mean and spread, which
-uses the images but never the labels.
+Experts in different datasets draw cups of different sizes, so a ratio of 0.5 means something
+different in each. Each group's ratios are rescaled with that group's own mean and spread. This
+uses the photos' ratios but never their labels.
 """
-import pandas as pd
 
 
-def standardise_within(table: pd.DataFrame, columns: list[str], group: str) -> pd.DataFrame:
-    """Copy of ``table`` whose ``columns`` have mean 0 and spread 1 inside each value of ``group``.
-    Missing values stay missing and are left out of the statistics; a constant column becomes 0."""
+def standardise_within(table, columns, group):
+    """A copy where each column has mean 0 and spread 1 inside each group. Missing values stay
+    missing and are left out of the mean and spread. A constant column becomes 0."""
     result = table.copy()
     for column in columns:
         within = result.groupby(group)[column]

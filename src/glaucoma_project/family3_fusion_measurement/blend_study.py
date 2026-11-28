@@ -1,11 +1,11 @@
-"""The P01b study: cross-fitted image scores blended with the three predicted CDR ratios.
+"""P01b: cross-fitted image scores blended with the three ratios.
 
-Usage, in order (the design is in docs/experiment_log.md, "P01b design"):
-  python -m glaucoma_project.family3_fusion_measurement.blend_study train --seed S   five networks, scores their held-out folds
+Usage, in order (design in docs/experiment_log.md, "P01b design"):
+  python -m glaucoma_project.family3_fusion_measurement.blend_study train --seed S   5 networks, each scores its held-out fold
   python -m glaucoma_project.family3_fusion_measurement.blend_study job N            seed of Slurm array task N
-  python -m glaucoma_project.family3_fusion_measurement.blend_study fit              chooses C and fits the blend (development data only)
-  python -m glaucoma_project.family3_fusion_measurement.blend_study freeze           records every checkpoint and input hash
-  python -m glaucoma_project.family3_fusion_measurement.blend_study score --out DIR  scores both test sets, once
+  python -m glaucoma_project.family3_fusion_measurement.blend_study fit              picks C and fits the blend (development data only)
+  python -m glaucoma_project.family3_fusion_measurement.blend_study freeze
+  python -m glaucoma_project.family3_fusion_measurement.blend_study score --out DIR  both test sets, once
   python -m glaucoma_project.family3_fusion_measurement.blend_study analyse --scores DIR --out DIR
 """
 import argparse
@@ -15,20 +15,19 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-import torch
 import yaml
 
 from glaucoma_project import COMMON_SPLIT_DIR, PREPARED_ROOT, REPO_ROOT
+from glaucoma_project.baselines.image_model.model import restore_model
+from glaucoma_project.baselines.image_model.predict import predict_rows
 from glaucoma_project.family3_fusion_measurement.blend import (RATIOS, blend_logits, choose_regularisation,
-                                                   development_diagnostic, development_table, fit_blend)
+                                                               development_diagnostic, development_table, fit_blend)
 from glaucoma_project.family3_fusion_measurement.crossfit import fold_assignments, held_out_logits, train_fold_models
 from glaucoma_project.shared.data.classification import check_images
 from glaucoma_project.shared.data.common_split import load_common_split
 from glaucoma_project.shared.evaluation.compare import paired_auc_difference
 from glaucoma_project.shared.files import write_json
 from glaucoma_project.shared.freeze import freeze, read_record
-from glaucoma_project.baselines.image_model.model import restore_model
-from glaucoma_project.baselines.image_model.predict import predict_rows
 from glaucoma_project.shared.runtime import environment_record, pick_device
 
 STUDY_CONFIG = REPO_ROOT / "configs" / "p01b.yaml"
@@ -36,37 +35,36 @@ MANIFEST = REPO_ROOT / "docs" / "frozen_p01b.json"
 TEST_PARTITIONS = ("in_domain_test", "external_test")
 
 
-def load_study(path: Path = STUDY_CONFIG) -> dict:
+def load_study(path=STUDY_CONFIG):
     return yaml.safe_load(path.read_text())
 
 
-def runs_directory(study: dict) -> Path:
+def runs_directory(study):
     return REPO_ROOT / study["runs_dir"]
 
 
-def seed_directory(study: dict, seed: int) -> Path:
+def seed_directory(study, seed):
     return runs_directory(study) / f"seed{seed}"
 
 
-def checkpoint_name(seed: int, fold: int) -> str:
+def checkpoint_name(seed, fold):
     return f"seed{seed}_fold{fold}"
 
 
-def development_rows(splits_dir: Path) -> pd.DataFrame:
+def development_rows(splits_dir):
     parts = load_common_split(splits_dir)
     return pd.concat([parts["train"], parts["validation"]], ignore_index=True)
 
 
-def read_measurements(study: dict) -> pd.DataFrame:
+def read_measurements(study):
     return pd.read_csv(REPO_ROOT / study["measurements"])
 
 
-# ---- training (development data only) ---------------------------------------------------------
+# training: development data only
 
-def train_seed(study: dict, seed: int, root: Path = PREPARED_ROOT, device: torch.device | None = None,
-               splits_dir: Path = COMMON_SPLIT_DIR) -> Path:
-    """Train the fold networks of one seed and save them with their held-out scores.
-    Refuses to reuse the seed's folder."""
+def train_seed(study, seed, root=PREPARED_ROOT, device=None, splits_dir=COMMON_SPLIT_DIR):
+    """Train the fold networks of one seed and save them with their held-out scores (oof_logits.csv).
+    Won't reuse the seed's folder."""
     device = device or pick_device()
     directory = seed_directory(study, seed)
     directory.mkdir(parents=True)
@@ -76,17 +74,20 @@ def train_seed(study: dict, seed: int, root: Path = PREPARED_ROOT, device: torch
     folds = fold_assignments(development, study["n_folds"], study["fold_seed"])
     config = {**study["recipe"], "seed": seed}
     checkpoints = train_fold_models(development, folds, config, root, directory, device, study["epochs"])
-    held_out_logits(development, folds, checkpoints, config, root, device).to_csv(directory / "oof_logits.csv", index=False)
+    logits = held_out_logits(development, folds, checkpoints, config, root, device)
+    logits.to_csv(directory / "oof_logits.csv", index=False)
     return directory
 
 
-def read_held_out_logits(study: dict) -> dict[int, pd.DataFrame]:
-    return {seed: pd.read_csv(seed_directory(study, seed) / "oof_logits.csv", float_precision="round_trip")
-            for seed in study["seeds"]}
+def read_held_out_logits(study):
+    logits = {}
+    for seed in study["seeds"]:
+        logits[seed] = pd.read_csv(seed_directory(study, seed) / "oof_logits.csv", float_precision="round_trip")
+    return logits
 
 
-def fit_study(study: dict) -> dict:
-    """Choose C by grouped cross-validation and fit the blend on all development images."""
+def fit_study(study):
+    """Pick C by grouped cross-validation and fit the blend on all development photos."""
     blend_path = runs_directory(study) / "blend.joblib"
     if blend_path.exists():
         raise FileExistsError(f"{blend_path} already exists: the blend is already fitted")
@@ -99,39 +100,44 @@ def fit_study(study: dict) -> dict:
     return summary
 
 
-# ---- freezing and the one-shot test scoring ---------------------------------------------------
+# freezing and scoring the test sets once
 
-def freeze_study(study: dict, manifest: Path = MANIFEST) -> dict:
-    """Record the code version and the hash of every checkpoint, the blend, the measurements and the split."""
-    runs = runs_directory(study)
-    files = {checkpoint_name(seed, fold): seed_directory(study, seed) / f"fold{fold}.pt"
-             for seed in study["seeds"] for fold in range(study["n_folds"])}
-    files |= {"blend": runs / "blend.joblib", "measurements": REPO_ROOT / study["measurements"],
-              "common_split": COMMON_SPLIT_DIR / "all.csv"}
+def freeze_study(study, manifest=MANIFEST):
+    """Record the fingerprint of every checkpoint, the blend, the measurements and the split."""
+    files = {}
+    for seed in study["seeds"]:
+        for fold in range(study["n_folds"]):
+            files[checkpoint_name(seed, fold)] = seed_directory(study, seed) / f"fold{fold}.pt"
+    files["blend"] = runs_directory(study) / "blend.joblib"
+    files["measurements"] = REPO_ROOT / study["measurements"]
+    files["common_split"] = COMMON_SPLIT_DIR / "all.csv"
     missing = [str(path) for path in files.values() if not path.is_file()]
     if missing:
         raise FileNotFoundError(f"Not finished: {missing}")
     return freeze(files, {"study": study}, manifest)
 
 
-def frozen_checkpoints(study: dict, record: dict) -> list[Path]:
-    return [REPO_ROOT / record["files"][checkpoint_name(seed, fold)]["path"]
-            for seed in study["seeds"] for fold in range(study["n_folds"])]
+def frozen_checkpoints(study, record):
+    paths = []
+    for seed in study["seeds"]:
+        for fold in range(study["n_folds"]):
+            paths.append(REPO_ROOT / record["files"][checkpoint_name(seed, fold)]["path"])
+    return paths
 
 
-def mean_image_logits(partitions: dict[str, pd.DataFrame], checkpoints: list[Path], root: Path,
-                      device: torch.device) -> dict[str, np.ndarray]:
-    """Per test set, the logit of every image averaged over all networks (one network in memory at a time)."""
+def mean_image_logits(partitions, checkpoints, root, device):
+    """For each test set, every photo's logit averaged over all networks (one network in memory at a time)."""
     totals = {name: np.zeros(len(rows)) for name, rows in partitions.items()}
     for path in checkpoints:
         model, checkpoint = restore_model(path, device)
         for name, rows in partitions.items():
-            logits = predict_rows(model, rows, root, checkpoint["config"], device).set_index("image_id").logit
-            totals[name] += logits.reindex(rows.image_id).to_numpy()
+            predictions = predict_rows(model, rows, root, checkpoint["config"], device)
+            logits = predictions.set_index("image_id").logit.reindex(rows.image_id)
+            totals[name] += logits.to_numpy()
     return {name: total / len(checkpoints) for name, total in totals.items()}
 
 
-def load_test_partitions(root: Path, splits_dir: Path) -> dict[str, pd.DataFrame]:
+def load_test_partitions(root, splits_dir):
     partitions = load_common_split(splits_dir)
     selected = {name: partitions[name] for name in TEST_PARTITIONS}
     for rows in selected.values():
@@ -139,13 +145,11 @@ def load_test_partitions(root: Path, splits_dir: Path) -> dict[str, pd.DataFrame
     return selected
 
 
-def score_test_sets(study: dict, out_dir: Path, manifest: Path = MANIFEST, root: Path = PREPARED_ROOT,
-                    device: torch.device | None = None, splits_dir: Path = COMMON_SPLIT_DIR) -> None:
-    """Score both test sets with the frozen networks and blend, and save one table per test set.
-    Refuses to run twice."""
+def score_test_sets(study, out_dir, manifest=MANIFEST, root=PREPARED_ROOT, device=None, splits_dir=COMMON_SPLIT_DIR):
+    """Score both test sets with the frozen networks and blend: one table per test set. Won't run twice."""
     device = device or pick_device()
     record = read_record(manifest)
-    out_dir.mkdir(parents=True)  # an existing folder means the test sets were already used
+    out_dir.mkdir(parents=True)  # fails if it exists: the test sets are scored only once
     blend = joblib.load(REPO_ROOT / record["files"]["blend"]["path"])
     measurements = read_measurements(study)
     partitions = load_test_partitions(root, splits_dir)
@@ -155,19 +159,20 @@ def score_test_sets(study: dict, out_dir: Path, manifest: Path = MANIFEST, root:
             measurements[["image_id", *RATIOS]], on="image_id", how="left", validate="one_to_one")
         table["image_logit"] = image_logits[name]
         table["blend_logit"] = blend_logits(blend, table)
-        table.rename(columns={"binary_label": "label"}).drop(columns=RATIOS).to_csv(out_dir / f"{name}.csv", index=False)
+        table = table.rename(columns={"binary_label": "label"}).drop(columns=RATIOS)
+        table.to_csv(out_dir / f"{name}.csv", index=False)
 
 
-# ---- analysis (opens no image) -----------------------------------------------------------------
+# analysis: opens no photo
 
-def compare_scores(label: str, partition: str, table: pd.DataFrame, first: str, second: str, study: dict) -> dict:
+def compare_scores(label, partition, table, first, second, study):
     result = paired_auc_difference(table.label, table[first], table[second], table.analysis_group,
                                    study["n_bootstrap"], study["bootstrap_seed"])
     return {"partition": partition, "comparison": label, **result}
 
 
-def analyse_study(study: dict, scores_dir: Path, out: Path, baseline_a: pd.DataFrame) -> dict[str, pd.DataFrame]:
-    """Blend minus image score (primary) and blend minus measurements-only (secondary), per test set."""
+def analyse_study(study, scores_dir, out, baseline_a):
+    """For each test set: blend minus image score (main question) and blend minus Baseline A."""
     out.mkdir(parents=True, exist_ok=True)
     primary, secondary = [], []
     for partition in TEST_PARTITIONS:
@@ -182,9 +187,7 @@ def analyse_study(study: dict, scores_dir: Path, out: Path, baseline_a: pd.DataF
     return tables
 
 
-# ---- command line ------------------------------------------------------------------------------
-
-def main() -> None:
+def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("action", choices=["train", "job", "fit", "freeze", "score", "analyse"])
     parser.add_argument("index", nargs="?", type=int, help="array task number (job only)")

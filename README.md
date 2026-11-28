@@ -92,7 +92,7 @@ next step. The write-ups give the details:
 | Baseline B | [`docs/image_model.md`](docs/image_model.md) |
 | Measurements added to the photo network (P01, P01b) | [`docs/combined_model.md`](docs/combined_model.md) |
 | Seven attempts to fix the new-hospital drop (X1 to X7, includes the main method) | [`docs/x_series.md`](docs/x_series.md) |
-| Indira's photo-network study (EfficientNet, anatomy supervision) | [`hpc_experiments/README.md`](hpc_experiments/README.md) |
+| Indira's photo-network study (EfficientNet, anatomy supervision, E24-E31) | [`docs/anatomy_cnn.md`](docs/anatomy_cnn.md) |
 
 ## Repository layout
 
@@ -102,8 +102,8 @@ src/glaucoma_project/
   baselines/
     measurements_model/        Baseline A: U-Net outlines, cup-to-disc ratios, classifier
     image_model/               Baseline B: whole-photo CNN
-  family1_image_classifier/    input and backbone variants of the photo model (X2-X4)
-  family2_anatomy_guided/      one network that outlines and classifies (X6)
+  family1_image_classifier/    photo model variants (X2-X4), EfficientNet checks (E30, E31)
+  family2_anatomy_guided/      anatomy-supervised CNN (E24-E29), outline-and-classify network (X6)
   family3_fusion_measurement/  fusion (P01, P01b, X7), robust measurements (X5), rescaling (X1)
 configs/                       settings for each experiment (YAML)
 splits/                        the fixed patient-level split
@@ -112,7 +112,6 @@ docs/                          write-ups, experiment log, frozen records and res
 notebooks/                     one notebook per model, reading the saved results
 tests/                         unit tests, no patient data needed
 hpc/                           job scripts for the university GPU cluster
-hpc_experiments/               Indira's photo-network study (own scripts and results)
 ```
 
 ## Run it

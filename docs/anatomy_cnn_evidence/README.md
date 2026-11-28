@@ -21,7 +21,7 @@ Evidence: [comparison](six_experiments_20261114/validation_comparison.csv), [exp
 
 ## Grouped split confirmation — primary finding
 
-All 30 fits and outer evaluations completed: two architectures × five outer folds × three seeds. Only the original 1,008 eligible CHAKSU development images were used. Known analysis groups stay together. Within each outer training pool, a separate grouped inner selection subset chooses the checkpoint and threshold; outer-held images do not influence those decisions. Frozen design and exact role counts: [SPLIT_CONFIRMATION.md](../SPLIT_CONFIRMATION.md).
+All 30 fits and outer evaluations completed: two architectures × five outer folds × three seeds. Only the original 1,008 eligible CHAKSU development images were used. Known analysis groups stay together. Within each outer training pool, a separate grouped inner selection subset chooses the checkpoint and threshold; outer-held images do not influence those decisions. Frozen design and exact role counts: [anatomy_cnn.md](../anatomy_cnn.md).
 
 The primary comparison uses a mean-logit three-seed ensemble within each fold, then averages AUROC differences across folds. It is not the original single-split mean over individual seed models.
 

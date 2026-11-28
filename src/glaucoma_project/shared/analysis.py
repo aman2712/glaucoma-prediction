@@ -34,6 +34,24 @@ def ensemble(frames):
     return result.assign(logit=mean_logit, probability=1 / (1 + np.exp(-mean_logit)))
 
 
+def probability_ensemble(frames):
+    """Like ensemble(), for tables that hold probabilities instead of logits (Indira's study):
+    each probability is clipped away from 0 and 1, turned into a logit, averaged over the tables
+    and turned back into a probability."""
+    frames = [frame.sort_values("image_id").reset_index(drop=True) for frame in frames]
+    first = frames[0].copy()
+    key = ["image_id", "label", "analysis_group"]
+    for frame in frames[1:]:
+        if not frame[key].equals(first[key]):
+            raise ValueError("Runs scored different images or labels")
+    logits = []
+    for frame in frames:
+        p = np.clip(frame.probability.to_numpy(), 1e-7, 1 - 1e-7)
+        logits.append(np.log(p / (1 - p)))
+    first["probability"] = 1 / (1 + np.exp(-np.mean(logits, axis=0)))
+    return first
+
+
 def read_seed_scores(directory, study, arm, partition):
     """{seed: score table} for one arm on one test set."""
     names = run_names(study)

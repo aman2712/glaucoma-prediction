@@ -217,7 +217,7 @@ Measuring the disc and cup beat a whole-photo network on the hospital it was tra
 \appendix
 \section{Reproducibility Notes}\label{app:repro}
 Code: \url{https://github.com/aman2712/glaucoma-prediction}, tag \texttt{defense}. The datasets must be downloaded separately (\path{docs/data.md}); trained weights are in the release \texttt{model-weights-v1} and are checked against the hashes in the frozen records.
-The signed contribution statement is in \path{docs/contribution_statement.md} and each student's AI-use log in \path{docs/ai_use/}.
+The contribution statement, confirmed by all three members, is in \path{docs/contribution_statement.md} and each student's AI-use log in \path{docs/ai_use/}.
 \begin{itemize}
 \item \textbf{Set up:} \texttt{make setup}, then prepare the data and run \texttt{make check\_split}.
 \item \textbf{Re-score:} \texttt{make} \path{measurement_baseline} gives 0.943 and 0.731; \texttt{make} \path{robust_segmentation} gives 0.932 and 0.823 in about 2 minutes on a laptop. Both download the weights first.

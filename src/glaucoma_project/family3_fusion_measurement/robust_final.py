@@ -11,7 +11,7 @@ import joblib
 import pandas as pd
 import yaml
 
-from glaucoma_project import COMMON_SPLIT_DIR, PREPARED_ROOT, REPO_ROOT
+from glaucoma_project import COMMON_SPLIT_DIR, FROZEN_DIR, PREPARED_ROOT, REPO_ROOT
 from glaucoma_project.baselines.measurements_model.classification.baseline import labelled, run_baseline
 from glaucoma_project.baselines.measurements_model.measurements.cdr import measure
 from glaucoma_project.baselines.measurements_model.measurements.extract import COLUMNS
@@ -37,7 +37,7 @@ def model_directory(study):
 
 
 def manifest_path(study):
-    return REPO_ROOT / "docs" / f"frozen_{study['name']}.json"
+    return FROZEN_DIR / f"{study['name']}.json"
 
 
 def measure_rows(model, rows, root, config, device, adapt):

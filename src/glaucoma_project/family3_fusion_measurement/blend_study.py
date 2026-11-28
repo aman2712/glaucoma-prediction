@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from glaucoma_project import COMMON_SPLIT_DIR, PREPARED_ROOT, REPO_ROOT
+from glaucoma_project import COMMON_SPLIT_DIR, FROZEN_DIR, PREPARED_ROOT, REPO_ROOT
 from glaucoma_project.baselines.image_model.model import restore_model
 from glaucoma_project.baselines.image_model.predict import predict_rows
 from glaucoma_project.family3_fusion_measurement.blend import (RATIOS, blend_logits, choose_regularisation,
@@ -25,7 +25,7 @@ from glaucoma_project.shared.freeze import freeze, read_record
 from glaucoma_project.shared.runtime import environment_record, pick_device
 
 STUDY_CONFIG = REPO_ROOT / "configs" / "score_blend.yaml"
-MANIFEST = REPO_ROOT / "docs" / "frozen_score_blend.json"
+MANIFEST = FROZEN_DIR / "score_blend.json"
 TEST_PARTITIONS = ("in_domain_test", "external_test")
 
 

@@ -21,7 +21,7 @@ on photos from a hospital and camera the model has never seen?
 | PAPILA (Spain, a different camera) | test, new hospital | 420 | 87 |
 
 The photos are not in this repository. You download them yourself (see
-[`docs/data_preprocessing.md`](docs/data_preprocessing.md)). The split is fixed in
+[`docs/data.md`](docs/data.md)). The split is fixed in
 [`splits/all.csv`](splits/all.csv). All photos of the same patient stay on the same side of
 the split, so the model is never tested on a person it trained on. PAPILA's labels were never
 used for training or for picking any setting.
@@ -84,15 +84,8 @@ What we learned:
 
 [`docs/experiment_log.md`](docs/experiment_log.md) lists all 31 experiments, including the
 ones that failed. Each entry has its hypothesis (written before the run), settings, result and
-next step. The write-ups give the details:
-
-| Topic | Write-up |
-|---|---|
-| measurement_baseline and the PAPILA diagnosis | [`docs/measurement_baseline.md`](docs/measurement_baseline.md) |
-| photo_baseline | [`docs/photo_baseline.md`](docs/photo_baseline.md) |
-| Measurements added to the photo network (ratio_inputs, score_blend) | [`docs/ratio_inputs.md`](docs/ratio_inputs.md) |
-| The seven shift studies: attempts to fix the new-hospital drop, including the main method | [`docs/shift_studies.md`](docs/shift_studies.md) |
-| Indira's CNN study (EfficientNet, anatomy supervision) | [`docs/anatomy_cnn.md`](docs/anatomy_cnn.md) |
+next step. [`docs/results.md`](docs/results.md) explains each study and its result in plain words,
+and says which saved file every number comes from.
 
 ## Repository layout
 
@@ -124,7 +117,7 @@ make test                  # 201 tests, no patient data needed
 ```
 
 To use the real data, download CHAKSU and PAPILA and prepare them as described in
-[`docs/data_preprocessing.md`](docs/data_preprocessing.md). Then:
+[`docs/data.md`](docs/data.md). Then:
 
 ```bash
 make check_split           # your prepared data gives the committed split
@@ -137,7 +130,7 @@ cluster are in `hpc/`, one script per experiment.
 
 Every run saves its settings, code version and results in its own folder under `runs/`. Before a
 model is scored on a test set, its commit, settings and file fingerprints are recorded
-(`docs/frozen_*.json`), and a test set is never scored twice into the same folder. Seeds are fixed;
+(`docs/records/frozen/`), and a test set is never scored twice into the same folder. Seeds are fixed;
 retraining on a different GPU can still change the numbers slightly.
 
 The code was simplified after the experiments ran (tag `pre-rewrite` is the version that produced

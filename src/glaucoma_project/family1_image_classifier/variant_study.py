@@ -17,7 +17,7 @@ import pandas as pd
 import yaml
 from sklearn.metrics import roc_auc_score
 
-from glaucoma_project import COMMON_SPLIT_DIR, PREPARED_ROOT, REPO_ROOT
+from glaucoma_project import COMMON_SPLIT_DIR, FROZEN_DIR, PREPARED_ROOT, REPO_ROOT
 from glaucoma_project.baselines.image_model.develop import develop
 from glaucoma_project.baselines.image_model.model import restore_model
 from glaucoma_project.baselines.image_model.predict import predict_rows
@@ -51,7 +51,7 @@ def runs_directory(study):
 
 
 def manifest_path(study):
-    return REPO_ROOT / "docs" / f"frozen_{study['name']}.json"
+    return FROZEN_DIR / f"{study['name']}.json"
 
 
 def arm_config(study, arm, seed):

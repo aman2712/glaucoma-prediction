@@ -115,5 +115,5 @@ def test_the_analysis_compares_the_blend_with_every_reference(study, tmp_path, m
 
 def test_a_path_is_recorded_relative_to_the_repository(monkeypatch):
     monkeypatch.chdir(REPO_ROOT)
-    assert repo_relative(Path("docs/frozen_robust_segmentation.json")) == "docs/frozen_robust_segmentation.json"
-    assert repo_relative(REPO_ROOT / "docs" / "frozen_robust_segmentation.json") == "docs/frozen_robust_segmentation.json"
+    assert repo_relative(Path("docs/records/frozen/robust_segmentation.json")) == "docs/records/frozen/robust_segmentation.json"
+    assert repo_relative(REPO_ROOT / "docs" / "records" / "frozen" / "robust_segmentation.json") == "docs/records/frozen/robust_segmentation.json"

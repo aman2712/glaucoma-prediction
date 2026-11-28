@@ -7,7 +7,7 @@ import pandas as pd
 import torch
 import yaml
 
-from glaucoma_project import REPO_ROOT
+from glaucoma_project import FROZEN_DIR, REPO_ROOT
 from glaucoma_project.baselines.measurements_model.classification.baseline import labelled
 from glaucoma_project.baselines.measurements_model.measurements.extract import measure_split
 from glaucoma_project.baselines.measurements_model.segmentation.predict import load_model, predict_dataset
@@ -98,7 +98,7 @@ def run_final_evaluation(config, manifest, out_dir):
 
 if __name__ == "__main__":
     settings = yaml.safe_load((REPO_ROOT / "configs" / "measurement_baseline.yaml").read_text())
-    record = REPO_ROOT / "docs" / "frozen_measurement_baseline.json"
+    record = FROZEN_DIR / "measurement_baseline.json"
     out = REPO_ROOT / "runs" / "reproduce" / f"measurement_baseline_{datetime.now():%Y%m%d_%H%M%S}"
     tables = run_final_evaluation(settings, record, out)["classification"]
     auc = tables[(tables.metric == "auc") & (tables.analysis == "main")]

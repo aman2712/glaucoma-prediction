@@ -1,5 +1,5 @@
 #!/bin/bash
-# efficientnet_test: score the fixed resnet_reference and efficientnet ensembles once on both test sets. Run "prepare" first (see docs/anatomy_cnn.md).
+# efficientnet_test: score the fixed resnet_reference and efficientnet ensembles once on both test sets. Run the "prepare" step of ensemble_test.py first.
 #   sbatch --export=ALL,OUT=runs/ensemble_test hpc/ensemble_test.sbatch
 #SBATCH --job-name=ensemble-test
 #SBATCH --gres=gpu:1

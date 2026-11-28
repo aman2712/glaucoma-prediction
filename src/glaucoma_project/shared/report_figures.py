@@ -12,13 +12,13 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from glaucoma_project import REPO_ROOT
+from glaucoma_project import FROZEN_DIR, REPO_ROOT
 from glaucoma_project.baselines.measurements_model.segmentation.predict import load_model, predict_masks
 from glaucoma_project.shared.data.segmentation import SegmentationDataset
 from glaucoma_project.shared.freeze import read_record
 from glaucoma_project.shared.runtime import pick_device
 
-BASELINE_MANIFEST = REPO_ROOT / "docs" / "frozen_measurement_baseline.json"
+BASELINE_MANIFEST = FROZEN_DIR / "measurement_baseline.json"
 TEST_SPLIT = "in_domain_test"
 DISC, CUP = "#00b4d8", "#f4a100"
 

@@ -5,9 +5,9 @@ import json
 import subprocess
 from pathlib import Path
 
-from glaucoma_project import REPO_ROOT
+from glaucoma_project import FROZEN_DIR, REPO_ROOT
 
-MANIFEST = REPO_ROOT / "docs" / "frozen_measurement_baseline_original_split.json"
+MANIFEST = FROZEN_DIR / "measurement_baseline_original_split.json"
 
 
 def sha256_file(path):

@@ -1,6 +1,6 @@
 """Build the prepared data and the fixed split from the raw CHAKSU and PAPILA downloads.
 
-Run the three steps in order: inventory, prepare, split. See docs/data_preprocessing.md.
+Run the three steps in order: inventory, prepare, split. See docs/data.md.
   train, validation  CHAKSU train release, used freely while building models
   in_domain_test     CHAKSU test release, used only once a model is final
   external_test      PAPILA, a different hospital and camera, used only once a model is final

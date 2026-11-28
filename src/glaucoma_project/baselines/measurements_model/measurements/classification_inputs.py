@@ -10,7 +10,7 @@ import pandas as pd
 import torch
 from torch.utils.data import DataLoader
 
-from glaucoma_project import PREPARED_ROOT, REPO_ROOT
+from glaucoma_project import FROZEN_DIR, PREPARED_ROOT, REPO_ROOT
 from glaucoma_project.baselines.measurements_model.measurements.cdr import measure
 from glaucoma_project.baselines.measurements_model.segmentation.predict import load_model, predict_masks
 from glaucoma_project.family3_fusion_measurement.adapt import adapt_batchnorm
@@ -20,7 +20,7 @@ from glaucoma_project.shared.files import write_json
 from glaucoma_project.shared.freeze import read_record, sha256_file
 from glaucoma_project.shared.runtime import pick_device
 
-BASELINE_MANIFEST = REPO_ROOT / "docs" / "frozen_measurement_baseline.json"
+BASELINE_MANIFEST = FROZEN_DIR / "measurement_baseline.json"
 RATIOS = ["vcdr", "hcdr", "area_cdr"]
 
 

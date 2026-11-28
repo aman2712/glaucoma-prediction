@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 
-from glaucoma_project import COMMON_SPLIT_DIR, PREPARED_ROOT, REPO_ROOT
+from glaucoma_project import COMMON_SPLIT_DIR, FROZEN_DIR, PREPARED_ROOT, REPO_ROOT
 from glaucoma_project.baselines.image_model.model import restore_model
 from glaucoma_project.baselines.image_model.predict import predict_rows
 from glaucoma_project.shared.data.classification import check_images
@@ -19,7 +19,7 @@ from glaucoma_project.shared.freeze import freeze, read_record
 from glaucoma_project.shared.runtime import pick_device
 
 STUDY_CONFIG = REPO_ROOT / "configs" / "ratio_inputs.yaml"
-MANIFEST = REPO_ROOT / "docs" / "frozen_ratio_inputs.json"
+MANIFEST = FROZEN_DIR / "ratio_inputs.json"
 TEST_PARTITIONS = ("in_domain_test", "external_test")
 
 

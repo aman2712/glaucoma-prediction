@@ -12,7 +12,7 @@ import yaml
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import cross_val_predict
 
-from glaucoma_project import COMMON_SPLIT_DIR, REPO_ROOT
+from glaucoma_project import COMMON_SPLIT_DIR, FROZEN_DIR, REPO_ROOT
 from glaucoma_project.baselines.measurements_model.classification.baseline import (cross_validated_auc, grouped_folds,
                                                                                    make_model)
 from glaucoma_project.family3_fusion_measurement.standardise import standardise_within
@@ -23,7 +23,7 @@ from glaucoma_project.shared.files import read_table, write_json
 from glaucoma_project.shared.freeze import freeze, read_record
 
 STUDY_CONFIG = REPO_ROOT / "configs" / "ratio_rescaling.yaml"
-MANIFEST = REPO_ROOT / "docs" / "frozen_ratio_rescaling.json"
+MANIFEST = FROZEN_DIR / "ratio_rescaling.json"
 PARTITION_OF_SPLIT = {"train": "development", "validation": "development",
                       "in_domain_test": "in_domain_test", "external_test": "external_test"}
 TEST_PARTITIONS = ("in_domain_test", "external_test")

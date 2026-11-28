@@ -1,4 +1,4 @@
-# Indira's CNN study: six variants of the photo CNN, 3 seeds each. Write-up: docs/anatomy_cnn.md.
+# Indira's CNN study: six variants of the photo CNN, 3 seeds each. Results: docs/results.md.
 # Every experiment starts from `base` and applies its `changes`.
 seeds: [2440, 2441, 2442]
 base:

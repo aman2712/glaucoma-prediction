@@ -1,74 +1,142 @@
-# Anatomy-informed glaucoma prescreening from fundus photographs
+# Glaucoma prescreening from eye photographs
 
-Does adding automatically estimated optic-disc and optic-cup measurements improve glaucoma
-prediction compared with using the photograph alone? ENG 2440 capstone project of Indira
-Duisembayeva, Md Aman Khan and Yomna Elnikety. This is a research prototype, not a diagnostic system.
+ENG 2440 capstone project by Indira Duisembayeva, Md Aman Khan and Yomna Elnikety.
 
-Data: **CHAKSU** for development and in-domain testing, **PAPILA** as a fully external test
-(not committed to this repository, see [`data_pipeline/README.md`](data_pipeline/README.md)).
+Glaucoma slowly damages the optic nerve. Most people don't notice it until part of their sight
+is already gone, and that loss can't be reversed. A photo of the back of the eye (a fundus
+photograph) is cheap to take, but someone trained has to read it. We built a tool that reads
+the photo and gives a glaucoma risk score. The idea is to help a screening program decide who
+should see an eye doctor for a full exam. It is a research prototype, not a diagnostic device.
 
-## Models
+The question we asked: **does measuring the optic disc and cup in the photo help predict
+glaucoma, compared with a network that only looks at the whole photo?** And does it still work
+on photos from a hospital and camera the model has never seen?
 
-| Model | Sees | Description | Code |
-|---|---|---|---|
-| Baseline A | measurements from predicted disc/cup masks | [`docs/baseline_a.md`](docs/baseline_a.md) | `segmentation/`, `measurements/`, `classification/` |
-| Baseline B | the photograph only | [`docs/image_model.md`](docs/image_model.md) | `image_model/` |
-| Combined | both | [`docs/combined_model.md`](docs/combined_model.md) | `combined_model/`, `hpc/` |
-| X-series | variants of the above (robust segmentation, multi-task, blend) | [`docs/x_series.md`](docs/x_series.md) | `segmentation/`, `combined_model/`, `hpc/` |
+## Data
 
-## Layout
+| Dataset | Used for | Photos used | With glaucoma |
+|---|---|---:|---:|
+| CHAKSU (India, 3 cameras) | training and choosing settings | 808 + 200 | 109 + 28 |
+| CHAKSU test release | test, same source | 335 | 51 |
+| PAPILA (Spain, a different camera) | test, new hospital | 420 | 87 |
+
+The photos are not in this repository. You download them yourself (see
+[`data_pipeline/README.md`](data_pipeline/README.md)). The split is fixed in
+[`splits/all.csv`](splits/all.csv). All photos of the same patient stay on the same side of
+the split, so the model is never tested on a person it trained on. PAPILA's labels were never
+used for training or for picking any setting.
+
+## What the models do
+
+- **Baseline A, the measurements.** A U-Net outlines the optic disc and the cup inside it.
+  From the outlines we compute three cup-to-disc ratios. A bigger cup compared with the disc is
+  the classic sign of glaucoma. A logistic regression turns the three ratios into a score.
+- **Baseline B, the whole photo.** A ResNet-18 looks at the photo and outputs a score directly,
+  with no measurements.
+- **Main method, robust measurements (X5).** Same as Baseline A, but the U-Net is trained on
+  photos that we randomly resize and recolour. That way it learns to outline the disc and cup
+  on cameras it hasn't seen. It also re-estimates some internal statistics (batch norm) from
+  the new photos, without their labels. That step made no measurable difference. The classifier
+  on top is unchanged.
+
+## Main results
+
+AUC is the chance that the model gives a random glaucoma eye a higher score than a random
+healthy eye. 1.0 is perfect and 0.5 is a coin flip. Brackets show the 95% confidence interval.
+
+| Model | CHAKSU test | PAPILA (new hospital) |
+|---|---:|---:|
+| Baseline A, measurements | 0.943 [0.898, 0.976] | 0.731 [0.663, 0.791] |
+| Baseline B, whole photo | 0.792 | 0.736 |
+| **Main method, robust measurements (X5)** | 0.932 | **0.823** |
+
+On the new hospital, the main method beats Baseline A by **+0.092 [+0.036, +0.151]**. The
+whole interval is above zero. On CHAKSU the two are tied (−0.011 [−0.040, +0.015]).
+
+What we learned:
+
+1. **The measurements beat the whole-photo network on the training hospital (0.943 vs 0.792).**
+   CHAKSU's labels follow the cup-to-disc ratio closely, which partly explains this.
+2. **Both baselines drop on the new hospital.** For the measurements, most of the drop came from
+   badly drawn outlines. Predicted cups were about twice too large on PAPILA.
+3. **Fixing the outlines fixed most of the drop.** On PAPILA, robust training raised the overlap
+   with the expert outlines (Dice) from 0.80 to 0.93 for the disc and from 0.46 to 0.54 for the
+   cup.
+4. **Adding the measurements to the photo network did not help.** We tried this three ways and
+   none showed a gain: measurements as extra input (E13), a learned blend (E14, E23), and a
+   network trained to predict the ratios too (E27, E28).
+5. **A better photo network did not fix the new hospital either.** EfficientNet beat ResNet-18
+   during development, but not on PAPILA (E30, E31).
+
+## Limits
+
+- Both test sets had already been used by earlier experiments when X5 was designed. So the
+  PAPILA gain is exploratory. A new, unseen dataset is needed to confirm it.
+- X5 is one trained network. The confidence interval doesn't cover what happens with a
+  different random seed.
+- The score cutoff picked on CHAKSU doesn't suit PAPILA. On PAPILA, X5 catches 51% of glaucoma
+  eyes and clears 98% of healthy ones. A real screening program would need a cutoff tuned for
+  its own population.
+- We only have two datasets, both small (51 and 87 glaucoma eyes in the test sets). The models
+  were never tested in a clinic.
+
+## Everything we tried
+
+[`docs/experiment_log.md`](docs/experiment_log.md) lists all 31 experiments, including the
+ones that failed. Each entry has its hypothesis (written before the run), settings, result and
+next step. The write-ups give the details:
+
+| Topic | Write-up |
+|---|---|
+| Baseline A and the PAPILA diagnosis | [`docs/baseline_a.md`](docs/baseline_a.md) |
+| Baseline B | [`docs/image_model.md`](docs/image_model.md) |
+| Measurements added to the photo network (P01, P01b) | [`docs/combined_model.md`](docs/combined_model.md) |
+| Seven attempts to fix the new-hospital drop (X1 to X7, includes the main method) | [`docs/x_series.md`](docs/x_series.md) |
+| Indira's photo-network study (EfficientNet, anatomy supervision) | [`hpc_experiments/README.md`](hpc_experiments/README.md) |
+
+## Repository layout
 
 ```
-data_pipeline/   data preparation: inventory, masks, frozen splits (own README)
-src/glaucoma_project/
-  data/          audit of the prepared export, common split, datasets and loaders
-  segmentation/  disc/cup U-Net
-  measurements/  masks -> cup-to-disc ratios
-  classification/  logistic regression on measurements
-  image_model/   image-only CNN, optionally with measurements: train, freeze, final evaluation
-  combined_model/  P01: image-only vs combined, several seeds: freeze, score, analyse
-  evaluation/    metrics, bootstrap, paired comparison
-configs/         settings of each model (YAML)
-hpc/             job scripts and notes for the university HPC lab
-tests/           unit tests (no patient data needed)
-notebooks/       one driver notebook per model, plus data exploration
-docs/            protocols, results, and saved evidence
-runs/ data/      local only (git-ignored): outputs and datasets
+src/glaucoma_project/   all the code: data, segmentation, measurements, classifiers, evaluation
+configs/                settings for each experiment (YAML)
+splits/                 the fixed patient-level split
+data_pipeline/          how the raw datasets are prepared and split
+docs/                   write-ups, experiment log, frozen records and result tables
+notebooks/              one notebook per model, reading the saved results
+tests/                  unit tests, no patient data needed
+hpc/                    job scripts for the university GPU cluster
+hpc_experiments/        Indira's photo-network study (own scripts and results)
 ```
 
-## Reproduce the main results
+## Run it
 
-Needs Python 3.11 or newer. Step 2 needs the datasets, which are not in the repository.
+You need Python 3.11 or newer. Training needs a GPU. The tests and the notebooks don't.
 
-1. **Environment and tests** (about 160 tests, none needs patient data):
-   ```bash
-   python3 -m venv .venv && source .venv/bin/activate
-   pip install -r requirements.txt && pip install -e .
-   pytest
-   ```
-2. **Data.** Download CHAKSU and PAPILA and run the preparation steps in [`data_pipeline/README.md`](data_pipeline/README.md); the models read the result from `runs/prep`. Then check that your copy matches the split of record in `splits/`:
-   ```bash
-   python -m glaucoma_project.data.common_split --check
-   ```
-3. **Baseline A** (measurements only). Train the U-Net, then run `notebooks/03_baseline_a.ipynb`, which freezes the pipeline and evaluates the test sets once:
-   ```bash
-   python -m glaucoma_project.segmentation.train --config configs/segmentation.yaml
-   ```
-4. **Baseline B** (image only):
-   ```bash
-   python -m glaucoma_project.image_model.develop
-   python -m glaucoma_project.image_model.final --run-dir runs/image_model/resnet18   # freeze + one-shot test evaluation
-   ```
-5. **Combined study (P01)**: ratios for every image, 10 trainings (2 arms x 5 seeds), freeze, one-shot scoring, analysis. The commands, including the job script for the university GPU cluster, are in [`hpc/README.md`](hpc/README.md) the design is in [`docs/experiment_log.md`](docs/experiment_log.md), and `notebooks/05_combined_model.ipynb` shows the results from the saved tables.
-6. **Two-step blend (P01b)**: 25 cross-fitted networks, a logistic regression on the image score and the ratios, freeze, one-shot scoring, analysis. Commands in [`hpc/README.md`](hpc/README.md); results in `notebooks/06_two_step_blend.ipynb`.
-7. **X-series**: seven attempts to improve cross-camera prediction, each with a development gate, a freeze and a one-shot test. Results and what they mean are in [`docs/x_series.md`](docs/x_series.md); commands in [`hpc/README.md`](hpc/README.md); `notebooks/07_x_series.ipynb` shows the saved tables.
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt && pip install -e .
+pytest    # 165 tests, no patient data needed
+```
 
-Every run writes its configuration, git commit and metrics to its own folder under `runs/`. Test sets are evaluated once, after the model and threshold are frozen; the code refuses a second evaluation.
+To rebuild the results, download CHAKSU and PAPILA and prepare them as described in
+[`data_pipeline/README.md`](data_pipeline/README.md). Then check that your copy matches the
+fixed split:
 
-| Result to compare | CHAKSU test AUC | PAPILA AUC | Where |
-|---|---:|---:|---|
-| Baseline A | 0.943 | 0.731 | [`docs/baseline_a.md`](docs/baseline_a.md) |
-| Baseline B | 0.792 | 0.736 | [`docs/image_model.md`](docs/image_model.md) |
-| Combined minus image-only | +0.003 | +0.006 | [`docs/combined_model.md`](docs/combined_model.md) |
+```bash
+python -m glaucoma_project.data.common_split --check
+```
 
-Retraining on other hardware gives slightly different numbers. On the cluster GPU the image-only baseline (seed 2440) reproduced a validation AUC of 0.838 against 0.839 on the first run.
+The commands for each experiment are in [`hpc/README.md`](hpc/README.md). For the main method
+(X5), run the steps in this order:
+
+```bash
+python -m glaucoma_project.segmentation.robust_final configs/x5.yaml train
+python -m glaucoma_project.segmentation.robust_final configs/x5.yaml fit-classifier
+python -m glaucoma_project.segmentation.robust_final configs/x5.yaml freeze
+python -m glaucoma_project.segmentation.robust_final configs/x5.yaml score --out runs/x5/test
+```
+
+Every run saves its settings, code version and results in its own folder under `runs/`. Before
+a model ever sees a test set, its code, settings and files are frozen and their fingerprints
+are recorded (`docs/frozen_*.json`). The code refuses to score a test set twice. Seeds are
+fixed. Retraining on a different GPU can still change the numbers slightly.

@@ -26,15 +26,12 @@ from glaucoma_project.family1_image_classifier.variant_study import (TEST_PARTIT
 from glaucoma_project.shared.data.common_split import load_common_split
 from glaucoma_project.shared.data.segmentation import PhotographDataset, SegmentationDataset
 from glaucoma_project.shared.files import write_json
-from glaucoma_project.shared.freeze import freeze, verify
+from glaucoma_project.shared.freeze import freeze, read_record
 from glaucoma_project.baselines.image_model.predict import attach_metadata
 from glaucoma_project.shared.runtime import environment_record, pick_device, set_seed
 from glaucoma_project.baselines.measurements_model.segmentation.model import DiscCupUNet
 from glaucoma_project.family2_anatomy_guided.multitask import fit_multitask, predict_logits
 
-CODE_PATHS = [f"src/glaucoma_project/{name}" for name in
-              ("family2_anatomy_guided/multitask_study.py", "family1_image_classifier/variant_study.py", "shared/analysis.py",
-               "baselines/measurements_model/segmentation", "family3_fusion_measurement/adapt.py", "family3_fusion_measurement/robust_study.py", "family3_fusion_measurement/robust_final.py", "family2_anatomy_guided/multitask.py", "baselines/image_model/predict.py", "shared/data", "shared/evaluation", "shared/runtime.py", "shared/files.py", "shared/freeze.py")]
 
 
 def with_masks(rows: pd.DataFrame) -> pd.DataFrame:
@@ -102,15 +99,14 @@ def freeze_study(study: dict) -> dict:
     missing = [str(path) for path in files.values() if not path.is_file()]
     if missing:
         raise FileNotFoundError(f"Not finished: {missing}")
-    configs = [f"configs/{study['name']}.yaml", study["variant_config"], study["baseline_config"]]
-    return freeze(files, {"study": study}, manifest_path(study), CODE_PATHS + configs)
+    return freeze(files, {"study": study}, manifest_path(study))
 
 
 def score_test_sets(study: dict, out_dir: Path, root: Path = PREPARED_ROOT, device: torch.device | None = None,
                     splits_dir: Path = COMMON_SPLIT_DIR, manifest: Path | None = None) -> None:
     """Score both test sets with every frozen checkpoint, one ``<run>_<partition>.csv`` per pair. Refuses to run twice."""
     device = device or pick_device()
-    record = verify(manifest or manifest_path(study))
+    record = read_record(manifest or manifest_path(study))
     out_dir.mkdir(parents=True)  # an existing folder means the test sets were already used
     partitions = load_common_split(splits_dir)
     for seed in study["seeds"]:

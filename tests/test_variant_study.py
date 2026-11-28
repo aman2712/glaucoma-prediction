@@ -104,7 +104,7 @@ def manifest_for(study, tmp_path):
                              "sha256": sha256_file(vs.runs_directory(study) / f"x9_variant_seed{seed}" / "best.pt")}
              for seed in study["seeds"]}
     path = tmp_path / "manifest.json"
-    path.write_text(json.dumps({"git_commit": git_commit(), "code_paths": ["no_such_path"], "files": files}))
+    path.write_text(json.dumps({"git_commit": git_commit(), "files": files}))
     return path
 
 

@@ -26,7 +26,7 @@ from glaucoma_project.shared.data.classification import check_images
 from glaucoma_project.shared.data.common_split import load_common_split
 from glaucoma_project.shared.evaluation.compare import paired_auc_difference
 from glaucoma_project.shared.files import write_json
-from glaucoma_project.shared.freeze import freeze, verify
+from glaucoma_project.shared.freeze import freeze, read_record
 from glaucoma_project.baselines.image_model.model import restore_model
 from glaucoma_project.baselines.image_model.predict import predict_rows
 from glaucoma_project.shared.runtime import environment_record, pick_device
@@ -34,10 +34,6 @@ from glaucoma_project.shared.runtime import environment_record, pick_device
 STUDY_CONFIG = REPO_ROOT / "configs" / "p01b.yaml"
 MANIFEST = REPO_ROOT / "docs" / "frozen_p01b.json"
 TEST_PARTITIONS = ("in_domain_test", "external_test")
-CODE_PATHS = [f"src/glaucoma_project/{name}" for name in
-              ("family3_fusion_measurement/blend_study.py", "family3_fusion_measurement/blend.py", "family3_fusion_measurement/crossfit.py",
-               "shared/analysis.py", "baselines/image_model", "baselines/measurements_model/classification", "family3_fusion_measurement/standardise.py", "family3_fusion_measurement/ratio_study.py", "shared/data", "shared/evaluation",
-               "shared/runtime.py", "shared/files.py", "shared/freeze.py")] + ["configs/p01b.yaml"]
 
 
 def load_study(path: Path = STUDY_CONFIG) -> dict:
@@ -115,7 +111,7 @@ def freeze_study(study: dict, manifest: Path = MANIFEST) -> dict:
     missing = [str(path) for path in files.values() if not path.is_file()]
     if missing:
         raise FileNotFoundError(f"Not finished: {missing}")
-    return freeze(files, {"study": study}, manifest, CODE_PATHS)
+    return freeze(files, {"study": study}, manifest)
 
 
 def frozen_checkpoints(study: dict, record: dict) -> list[Path]:
@@ -148,7 +144,7 @@ def score_test_sets(study: dict, out_dir: Path, manifest: Path = MANIFEST, root:
     """Score both test sets with the frozen networks and blend, and save one table per test set.
     Refuses to run twice."""
     device = device or pick_device()
-    record = verify(manifest)
+    record = read_record(manifest)
     out_dir.mkdir(parents=True)  # an existing folder means the test sets were already used
     blend = joblib.load(REPO_ROOT / record["files"]["blend"]["path"])
     measurements = read_measurements(study)

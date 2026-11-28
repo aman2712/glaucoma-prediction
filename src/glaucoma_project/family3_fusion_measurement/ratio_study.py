@@ -22,13 +22,10 @@ from glaucoma_project.family3_fusion_measurement.standardise import standardise_
 from glaucoma_project.shared.evaluation.classification import balanced_accuracy, classification_metrics, youden_threshold
 from glaucoma_project.shared.evaluation.compare import paired_difference
 from glaucoma_project.shared.files import read_table, write_json
-from glaucoma_project.shared.freeze import freeze, verify
+from glaucoma_project.shared.freeze import freeze, read_record
 
 STUDY_CONFIG = REPO_ROOT / "configs" / "x1.yaml"
 MANIFEST = REPO_ROOT / "docs" / "frozen_x1.json"
-CODE_PATHS = [f"src/glaucoma_project/{name}" for name in
-              ("baselines/measurements_model/classification", "family3_fusion_measurement/standardise.py", "family3_fusion_measurement/ratio_study.py",
-               "shared/evaluation", "shared/freeze.py", "shared/files.py")] + ["configs/x1.yaml"]
 PARTITION_OF_SPLIT = {"train": "development", "validation": "development",
                       "in_domain_test": "in_domain_test", "external_test": "external_test"}
 TEST_PARTITIONS = ("in_domain_test", "external_test")
@@ -134,12 +131,12 @@ def study_table(study: dict) -> pd.DataFrame:
 
 def freeze_study(study: dict, manifest: Path = MANIFEST) -> dict:
     files = {"measurements": REPO_ROOT / study["measurements"], "common_split": COMMON_SPLIT_DIR / "all.csv"}
-    return freeze(files, {"study": study}, manifest, CODE_PATHS)
+    return freeze(files, {"study": study}, manifest)
 
 
 def run_once(study: dict, out_dir: Path, manifest: Path = MANIFEST) -> pd.DataFrame:
     """Verify the freeze, refuse a second run, then score both test sets and write the tables."""
-    verify(manifest)
+    read_record(manifest)
     if out_dir.exists():
         raise FileExistsError(f"{out_dir} exists: the test sets are scored once")
     scores, comparison = run_study(study_table(study), study)

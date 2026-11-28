@@ -75,11 +75,11 @@ def test_fitting_uses_the_old_held_out_image_scores_with_the_new_ratios_and_writ
         rb.fit_study(study)
 
 
-def test_a_frozen_file_that_changes_blocks_scoring_and_scoring_runs_once(study, tmp_path, monkeypatch):
+def test_scoring_writes_the_tables_and_runs_only_once(study, tmp_path, monkeypatch):
     rb.fit_study(study)
     files = {"blend": tmp_path / "runs" / "blend.joblib", "measurements": tmp_path / "measurements.csv"}
     record = {"files": {n: {"path": str(p), "sha256": sha256_file(p)} for n, p in files.items()}}
-    monkeypatch.setattr(rb, "verify", lambda manifest: record)
+    monkeypatch.setattr(rb, "read_record", lambda manifest: record)
     out = tmp_path / "scores"
     rb.score_test_sets(study, out, manifest=tmp_path / "m.json")
     table = pd.read_csv(out / "external_test.csv")
@@ -91,7 +91,7 @@ def test_a_frozen_file_that_changes_blocks_scoring_and_scoring_runs_once(study, 
 
 def test_the_analysis_compares_the_blend_with_every_reference_on_the_shared_images(study, tmp_path, monkeypatch):
     rb.fit_study(study)
-    monkeypatch.setattr(rb, "verify", lambda manifest: {"files": {}})
+    monkeypatch.setattr(rb, "read_record", lambda manifest: {"files": {}})
     rb.score_test_sets(study, tmp_path / "scores", manifest=tmp_path / "m.json")
     tables = rb.analyse_study(study, tmp_path / "scores", tmp_path / "analysis")
     primary, secondary = tables["primary"], tables["secondary"]

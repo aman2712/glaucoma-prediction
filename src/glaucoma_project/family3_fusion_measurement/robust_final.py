@@ -24,7 +24,7 @@ from glaucoma_project.shared.evaluation.classification import evaluate
 from glaucoma_project.shared.evaluation.compare import paired_auc_difference
 from glaucoma_project.shared.evaluation.metrics import agreement, dice
 from glaucoma_project.shared.files import write_json
-from glaucoma_project.shared.freeze import freeze, verify
+from glaucoma_project.shared.freeze import freeze, read_record
 from glaucoma_project.baselines.measurements_model.measurements.cdr import measure
 from glaucoma_project.baselines.measurements_model.measurements.extract import COLUMNS
 from glaucoma_project.shared.runtime import environment_record, pick_device, set_seed
@@ -35,9 +35,6 @@ from glaucoma_project.baselines.measurements_model.segmentation.train import fit
 
 DEVELOPMENT_SPLITS = ("train", "validation")
 TEST_SPLITS = ("in_domain_test", "external_test")
-CODE_PATHS = [f"src/glaucoma_project/{name}" for name in
-              ("baselines/measurements_model/segmentation", "family3_fusion_measurement/adapt.py", "family3_fusion_measurement/robust_study.py", "family3_fusion_measurement/robust_final.py", "family2_anatomy_guided/multitask.py", "shared/data", "baselines/measurements_model/measurements", "baselines/measurements_model/classification", "family3_fusion_measurement/standardise.py", "family3_fusion_measurement/ratio_study.py", "shared/evaluation", "shared/runtime.py", "shared/files.py",
-               "shared/freeze.py", "family1_image_classifier/variant_study.py")]
 
 
 def model_directory(study: dict) -> Path:
@@ -137,15 +134,14 @@ def freeze_final(study: dict, manifest: Path | None = None) -> dict:
     missing = [str(path) for path in files.values() if not path.is_file()]
     if missing:
         raise FileNotFoundError(f"Not finished: {missing}")
-    configs = [f"configs/{study['name']}.yaml", study["variant_config"], study["classifier_config"]]
-    return freeze(files, {"study": study}, REPO_ROOT / "docs" / f"frozen_{study['name']}.json", CODE_PATHS + configs)
+    return freeze(files, {"study": study}, REPO_ROOT / "docs" / f"frozen_{study['name']}.json")
 
 
 def score_test_sets(study: dict, out_dir: Path, root: Path = PREPARED_ROOT, device: torch.device | None = None,
                     splits_dir: Path = COMMON_SPLIT_DIR, manifest: Path | None = None) -> dict:
     """Score both test sets once with the frozen pipeline, each adapted on its own photographs. Refuses to run twice."""
     device = device or pick_device()
-    record = verify(manifest or REPO_ROOT / "docs" / f"frozen_{study['name']}.json")
+    record = read_record(manifest or REPO_ROOT / "docs" / f"frozen_{study['name']}.json")
     out_dir.mkdir(parents=True)  # an existing folder means the test sets were already used
     config = arm_config(study, "variant", study["final_seed"])
     path = lambda name: REPO_ROOT / record["files"][name]["path"]

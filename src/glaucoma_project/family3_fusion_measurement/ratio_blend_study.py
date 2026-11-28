@@ -23,12 +23,9 @@ from glaucoma_project.family3_fusion_measurement.blend import (RATIOS, blend_log
 from glaucoma_project.family3_fusion_measurement.blend_study import (TEST_PARTITIONS, compare_scores, read_held_out_logits,
                                                          seed_directory)
 from glaucoma_project.shared.files import write_json
-from glaucoma_project.shared.freeze import freeze, verify
+from glaucoma_project.shared.freeze import freeze, read_record
 from glaucoma_project.family1_image_classifier.variant_study import load_study, manifest_path, runs_directory
 
-CODE_PATHS = [f"src/glaucoma_project/{name}" for name in
-              ("family3_fusion_measurement/ratio_blend_study.py", "family3_fusion_measurement/blend_study.py", "family3_fusion_measurement/blend.py",
-               "shared/analysis.py", "baselines/measurements_model/classification", "family3_fusion_measurement/standardise.py", "family3_fusion_measurement/ratio_study.py", "shared/evaluation", "shared/files.py", "shared/freeze.py")]
 
 
 def _path(study: dict, key: str) -> Path:
@@ -71,12 +68,12 @@ def freeze_study(study: dict) -> dict:
     missing = [str(path) for path in files.values() if not path.is_file()]
     if missing:
         raise FileNotFoundError(f"Not finished: {missing}")
-    return freeze(files, {"study": study}, manifest_path(study), CODE_PATHS + [f"configs/{study['name']}.yaml"])
+    return freeze(files, {"study": study}, manifest_path(study))
 
 
 def score_test_sets(study: dict, out_dir: Path, manifest: Path | None = None) -> None:
     """Blend the saved P01b test image logits with the new ratios; one table per test set. Refuses to run twice."""
-    verify(manifest or manifest_path(study))
+    read_record(manifest or manifest_path(study))
     out_dir.mkdir(parents=True)  # an existing folder means the test sets were already used
     blend = joblib.load(runs_directory(study) / "blend.joblib")
     measurements = pd.read_csv(_path(study, "measurements"))[["image_id", *RATIOS]]

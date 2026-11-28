@@ -124,7 +124,7 @@ def test_scoring_runs_end_to_end_once_and_writes_every_table(tmp_path, monkeypat
     entry = lambda path: {"path": str(path)}
     record = {"files": {"segmentation_weights": entry(tmp_path / "best.pt"), "classifier": entry(joblib_path),
                         "baseline_a_scores": entry(tmp_path / "baseline_scores.csv")}}
-    monkeypatch.setattr(rf, "verify", lambda manifest: record)
+    monkeypatch.setattr(rf, "read_record", lambda manifest: record)
     monkeypatch.setattr(rf, "load_model", lambda *args, **kwargs: StubNet())
 
     result = rf.score_test_sets(study, tmp_path / "out", tmp_path, CPU, splits_dir=splits, manifest=tmp_path / "m.json")

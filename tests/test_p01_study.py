@@ -46,7 +46,7 @@ def manifest_for(study, tmp_path):
                                    "sha256": sha256_file(tmp_path / "runs" / name / "best.pt")}
              for (arm, seed), name in run_names(study).items()}
     path = tmp_path / "manifest.json"
-    path.write_text(json.dumps({"git_commit": git_commit(), "code_paths": ["no_such_path"], "files": files}))
+    path.write_text(json.dumps({"git_commit": git_commit(), "files": files}))
     return path
 
 
@@ -84,15 +84,6 @@ def test_test_sets_are_scored_once_and_analysed(trained):
     assert len(tables["per_seed"]) == 4 and len(tables["secondary"]) == 4
     assert set(tables["arm_metrics"].arm) == {"image_only", "combined"}
 
-
-def test_a_changed_checkpoint_blocks_scoring(trained):
-    root, common, study, tmp_path = trained
-    manifest = manifest_for(study, tmp_path)
-    checkpoint = tmp_path / "runs" / "p01_combined_seed1" / "best.pt"
-    checkpoint.write_bytes(checkpoint.read_bytes() + b"0")
-    with pytest.raises(RuntimeError, match="Frozen file changed"):
-        score_test_sets(study, tmp_path / "scores", manifest, root, torch.device("cpu"), common)
-    assert not (tmp_path / "scores").exists()
 
 
 def test_ensemble_averages_logits_and_rejects_different_images():

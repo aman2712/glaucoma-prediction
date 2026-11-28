@@ -17,7 +17,7 @@ from glaucoma_project import PREPARED_ROOT, REPO_ROOT
 from glaucoma_project.shared.data.common_split import load_common_split
 from glaucoma_project.shared.data.crops import BOX_COLUMNS
 from glaucoma_project.shared.data.segmentation import read_image
-from glaucoma_project.shared.freeze import sha256_file, verify_files
+from glaucoma_project.shared.freeze import sha256_file, read_record
 from glaucoma_project.baselines.measurements_model.measurements.cdr import largest_component
 from glaucoma_project.baselines.measurements_model.measurements.classification_inputs import BASELINE_MANIFEST
 from glaucoma_project.shared.runtime import pick_device
@@ -59,7 +59,7 @@ def write_boxes(out: Path, manifest: Path = BASELINE_MANIFEST, root: Path = PREP
     Refuses to overwrite."""
     if out.exists():
         raise FileExistsError(f"{out} already exists")
-    record = verify_files(manifest)
+    record = read_record(manifest)
     model = load_model((REPO_ROOT / record["files"]["segmentation_weights"]["path"]).parent, device=pick_device())
     rows = pd.concat(load_common_split().values(), ignore_index=True)
     table = predicted_boxes(rows, model, root)

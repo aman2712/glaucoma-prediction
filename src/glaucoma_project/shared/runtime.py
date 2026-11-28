@@ -1,4 +1,4 @@
-"""Device choice and random seeding shared by every training script."""
+"""Device, random seeds and a record of what each run ran on."""
 import importlib.metadata
 import random
 import subprocess
@@ -9,36 +9,37 @@ import torch
 
 from glaucoma_project import REPO_ROOT
 
-PACKAGES = ("torch", "torchvision", "numpy", "pandas", "scikit-learn", "Pillow", "matplotlib")
+PACKAGES = ["torch", "torchvision", "numpy", "pandas", "scikit-learn", "Pillow", "matplotlib"]
 
 
-def pick_device() -> torch.device:
-    """CUDA if available, then Apple MPS, then CPU."""
+def pick_device():
+    """Use a CUDA GPU if there is one, then an Apple GPU, then the CPU."""
     if torch.cuda.is_available():
         return torch.device("cuda")
-    return torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+    if torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
 
 
-def set_seed(seed: int, deterministic: bool = False) -> None:
-    """Seed Python, NumPy and PyTorch. ``deterministic`` also asks cuDNN and PyTorch for
-    reproducible kernels, at some cost in speed (warns when a kernel has no such version)."""
+def set_seed(seed, deterministic=False):
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     if deterministic:
+        # slower, but asks the GPU for repeatable results
         torch.backends.cudnn.benchmark = False
         torch.backends.cudnn.deterministic = True
         torch.use_deterministic_algorithms(True, warn_only=True)
 
 
-def git_commit() -> str:
-    """Hash of the current commit, recorded with every run."""
-    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True,
-                          text=True).stdout.strip()
+def git_commit():
+    """The current commit hash, saved with every run."""
+    result = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True)
+    return result.stdout.strip()
 
 
-def environment_record(device: torch.device) -> dict:
-    """What a run was executed on: code version, device, GPU, Python and library versions."""
+def environment_record(device):
+    gpu = torch.cuda.get_device_name() if torch.cuda.is_available() else None
+    versions = {name: importlib.metadata.version(name) for name in PACKAGES}
     return {"git_commit": git_commit(), "device": str(device), "cuda": torch.version.cuda,
-            "gpu": torch.cuda.get_device_name() if torch.cuda.is_available() else None,
-            "python": sys.version, "packages": {name: importlib.metadata.version(name) for name in PACKAGES}}
+            "gpu": gpu, "python": sys.version, "packages": versions}

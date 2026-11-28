@@ -1,7 +1,7 @@
-"""P01 analysis of the saved test scores: arms, the primary paired comparison and the seed spread.
+"""P01 analysis of the saved test scores, plus ensemble(), which the other studies use too.
 
 Usage: python -m glaucoma_project.shared.analysis --scores DIR --out DIR
-Opens no image and no checkpoint. Each arm's score is the mean logit of its seeds.
+No image or model is opened. Each arm's score is the average logit of its seeds.
 """
 import argparse
 from pathlib import Path
@@ -19,9 +19,9 @@ from glaucoma_project.shared.evaluation.screening import select_threshold
 PRIMARY = ("combined", "image_only")
 
 
-def ensemble(frames: list[pd.DataFrame]) -> pd.DataFrame:
-    """One row per image with the mean logit over the frames (one per seed) and its probability.
-    Every frame must hold the same images and labels."""
+def ensemble(frames):
+    """Average the logits of several runs (one table per seed). All tables must have the same
+    images and labels. Returns one row per image with the mean logit and its probability."""
     first = frames[0].sort_values("image_id").reset_index(drop=True)
     logits = []
     for frame in frames:
@@ -30,72 +30,92 @@ def ensemble(frames: list[pd.DataFrame]) -> pd.DataFrame:
             raise ValueError("Runs scored different images or labels")
         logits.append(frame.logit.to_numpy())
     mean_logit = np.mean(logits, axis=0)
-    return first.drop(columns=["logit", "probability", "seed"], errors="ignore").assign(
-        logit=mean_logit, probability=1 / (1 + np.exp(-mean_logit)))
+    result = first.drop(columns=["logit", "probability", "seed"], errors="ignore")
+    return result.assign(logit=mean_logit, probability=1 / (1 + np.exp(-mean_logit)))
 
 
-def _frames(directory: Path, study: dict, arm: str, partition: str) -> dict[int, pd.DataFrame]:
-    """The saved scores of each seed of an arm."""
+def read_seed_scores(directory, study, arm, partition):
+    """{seed: score table} for one arm on one test set."""
     names = run_names(study)
-    return {seed: pd.read_csv(directory / f"{names[arm, seed]}_{partition}.csv", float_precision="round_trip")
-            for seed in study["seeds"]}
+    scores = {}
+    for seed in study["seeds"]:
+        scores[seed] = pd.read_csv(directory / f"{names[arm, seed]}_{partition}.csv", float_precision="round_trip")
+    return scores
 
 
-def _validation_threshold(runs_dir: Path, study: dict, arm: str) -> float:
-    """Threshold of the seed-averaged validation score: the Baseline B rule (highest specificity
-    that keeps the target sensitivity), descriptive only."""
+def validation_threshold(runs_dir, study, arm):
+    """Cutoff from the seed-averaged validation scores, with the Baseline B rule (best specificity
+    that still reaches the target sensitivity). Only used to describe the arms."""
     names = run_names(study)
-    validation = ensemble([pd.read_csv(runs_dir / names[arm, seed] / "validation_predictions.csv",
-                                       float_precision="round_trip") for seed in study["seeds"]])
+    frames = [pd.read_csv(runs_dir / names[arm, seed] / "validation_predictions.csv", float_precision="round_trip")
+              for seed in study["seeds"]]
+    validation = ensemble(frames)
     return select_threshold(validation.label, validation.probability, study["target_sensitivity"])
 
 
-def _no_disc_table(arms: dict, measurements: pd.DataFrame) -> pd.DataFrame:
-    """AUC of each arm on the test images where the segmentation network found no disc (their
-    ratios were filled with the training median) and on the rest. NaN where a group has one class."""
+def no_disc_table(arms, measurements):
+    """AUC of each arm on the test images where no disc was found (their ratios were filled with
+    the training median), and on the others. NaN if a group has only one class."""
     missing = set(measurements.loc[measurements.vcdr.isna(), "image_id"])
     rows = []
     for (arm, part), scores in arms.items():
-        for label, group in (("no_disc_found", scores[scores.image_id.isin(missing)]),
-                             ("disc_found", scores[~scores.image_id.isin(missing)])):
-            both = group.label.nunique() == 2
-            rows.append({"arm": arm, "partition": part, "group": label, "n": len(group),
-                         "positives": int(group.label.sum()),
-                         "auroc": roc_auc_score(group.label, group.logit) if both else float("nan")})
+        no_disc = scores.image_id.isin(missing)
+        for name, group in [("no_disc_found", scores[no_disc]), ("disc_found", scores[~no_disc])]:
+            auroc = float("nan")
+            if group.label.nunique() == 2:
+                auroc = roc_auc_score(group.label, group.logit)
+            rows.append({"arm": arm, "partition": part, "group": name, "n": len(group),
+                         "positives": int(group.label.sum()), "auroc": auroc})
     return pd.DataFrame(rows)
 
 
-def analyse(study: dict, scores: Path, runs_dir: Path, out: Path, baseline_a: pd.DataFrame,
-            measurements: pd.DataFrame) -> dict[str, pd.DataFrame]:
-    """Write and return the P01 result tables. ``baseline_a`` holds the frozen Baseline A test scores
-    (``image_id``, ``split``, ``source``, ``score``); ``measurements`` the ratios fed to the combined arm."""
+def analyse(study, scores, runs_dir, out, baseline_a, measurements):
+    """Write and return the P01 tables. baseline_a holds Baseline A's test scores (image_id, split,
+    source, score); measurements holds the ratios the combined arm was given."""
     out.mkdir(parents=True, exist_ok=True)
-    n, seed = study["n_bootstrap"], study["bootstrap_seed"]
-    seeds = {(arm, part): _frames(scores, study, arm, part) for arm in study["arms"] for part in TEST_PARTITIONS}
-    arms = {key: ensemble(list(frames.values())) for key, frames in seeds.items()}
-    thresholds = {arm: _validation_threshold(runs_dir, study, arm) for arm in study["arms"]}
+    n = study["n_bootstrap"]
+    seed = study["bootstrap_seed"]
+
+    seed_scores = {}
+    arms = {}
+    for arm in study["arms"]:
+        for part in TEST_PARTITIONS:
+            seed_scores[arm, part] = read_seed_scores(scores, study, arm, part)
+            arms[arm, part] = ensemble(list(seed_scores[arm, part].values()))
+    thresholds = {arm: validation_threshold(runs_dir, study, arm) for arm in study["arms"]}
+
     metrics, primary, secondary, per_seed = [], [], [], []
     for part in TEST_PARTITIONS:
         for arm in study["arms"]:
             table = grouped_bootstrap(arms[arm, part], thresholds[arm], seed, n)
             metrics.append(table.assign(arm=arm, partition=part, threshold=thresholds[arm]))
-        a, b = (arms[arm, part] for arm in PRIMARY)
+
+        # main question: combined minus image-only
+        a = arms["combined", part]
+        b = arms["image_only", part]
         primary.append({"partition": part, "comparison": "combined minus image_only",
                         **paired_auc_difference(a.label, a.logit, b.logit, a.analysis_group, n, seed)})
+
+        # each arm against Baseline A on the images both scored
         measured = baseline_a[(baseline_a.split == part) & (baseline_a.source == "predicted")]
         for arm in study["arms"]:
             joined = arms[arm, part].merge(measured[["image_id", "score"]], on="image_id")
             secondary.append({"partition": part, "comparison": f"{arm} minus measurements_only",
                               **paired_auc_difference(joined.label, joined.logit, joined.score,
                                                       joined.analysis_group, n, seed)})
+
+        # how much the difference moves from seed to seed
         for run_seed in study["seeds"]:
-            aucs = {arm: roc_auc_score(seeds[arm, part][run_seed].label, seeds[arm, part][run_seed].logit)
-                    for arm in PRIMARY}
+            aucs = {}
+            for arm in PRIMARY:
+                one = seed_scores[arm, part][run_seed]
+                aucs[arm] = roc_auc_score(one.label, one.logit)
             per_seed.append({"partition": part, "seed": run_seed, **aucs,
                              "difference": aucs["combined"] - aucs["image_only"]})
+
     tables = {"arm_metrics": pd.concat(metrics, ignore_index=True), "primary": pd.DataFrame(primary),
               "secondary": pd.DataFrame(secondary), "per_seed": pd.DataFrame(per_seed),
-              "no_disc": _no_disc_table(arms, measurements)}
+              "no_disc": no_disc_table(arms, measurements)}
     for name, table in tables.items():
         table.to_csv(out / f"{name}.csv", index=False)
     return tables
@@ -108,6 +128,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     settings = load_study()
     baseline = pd.read_csv(REPO_ROOT / settings["baseline_a_scores"])
-    results = analyse(settings, args.scores, REPO_ROOT / settings["runs_dir"], args.out, baseline,
-                      pd.read_csv(REPO_ROOT / settings["measurements"]))
+    measured = pd.read_csv(REPO_ROOT / settings["measurements"])
+    results = analyse(settings, args.scores, REPO_ROOT / settings["runs_dir"], args.out, baseline, measured)
     print(results["primary"].to_string(index=False))

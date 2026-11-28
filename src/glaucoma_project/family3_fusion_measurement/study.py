@@ -17,7 +17,7 @@ from glaucoma_project.shared.data.classification import check_images
 from glaucoma_project.shared.data.common_split import load_common_split
 from glaucoma_project.shared.data.measurement_inputs import apply_scaler, attach_measurements
 from glaucoma_project.shared.files import read_table
-from glaucoma_project.shared.freeze import freeze, verify
+from glaucoma_project.shared.freeze import freeze, read_record
 from glaucoma_project.baselines.image_model.model import restore_model
 from glaucoma_project.baselines.image_model.predict import predict_rows
 from glaucoma_project.shared.runtime import pick_device
@@ -25,10 +25,6 @@ from glaucoma_project.shared.runtime import pick_device
 STUDY_CONFIG = REPO_ROOT / "configs" / "p01.yaml"
 MANIFEST = REPO_ROOT / "docs" / "frozen_p01.json"
 TEST_PARTITIONS = ("in_domain_test", "external_test")
-CODE_PATHS = [f"src/glaucoma_project/{name}" for name in
-              ("family3_fusion_measurement/__init__.py", "family3_fusion_measurement/study.py", "shared/analysis.py", "baselines/image_model",
-               "shared/data", "shared/evaluation", "shared/runtime.py", "shared/files.py", "shared/freeze.py")] + [
-              "configs/p01.yaml", "configs/p01_image_only.yaml", "configs/p01_combined.yaml"]
 
 
 def load_study(path: Path = STUDY_CONFIG) -> dict:
@@ -58,7 +54,7 @@ def freeze_study(study: dict, manifest: Path = MANIFEST) -> dict:
     if missing:
         raise FileNotFoundError(f"Runs not finished: {missing}")
     files |= {"measurements": REPO_ROOT / study["measurements"], "common_split": COMMON_SPLIT_DIR / "all.csv"}
-    return freeze(files, {"study": study}, manifest, CODE_PATHS)
+    return freeze(files, {"study": study}, manifest)
 
 
 def score_test_sets(study: dict, out_dir: Path, manifest: Path = MANIFEST, root: Path = PREPARED_ROOT,
@@ -66,7 +62,7 @@ def score_test_sets(study: dict, out_dir: Path, manifest: Path = MANIFEST, root:
     """Score both test sets with every frozen run and save one ``<run>_<partition>.csv`` per pair
     (labels, groups, probability and logit). Refuses to run twice."""
     device = device or pick_device()
-    record = verify(manifest)
+    record = read_record(manifest)
     out_dir.mkdir(parents=True)  # an existing folder means the test sets were already used
     partitions, measurements = load_common_split(splits_dir), read_table(REPO_ROOT / study["measurements"])
     for (arm, seed), name in run_names(study).items():

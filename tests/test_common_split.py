@@ -29,5 +29,5 @@ def test_check_passes_for_a_faithful_copy_and_fails_for_an_altered_one(export, t
     altered = pd.read_csv(path, dtype=str, keep_default_na=False)
     altered.loc[0, "split"] = "validation"
     altered.to_csv(path, index=False)
-    with pytest.raises(ValueError, match="differs"):
+    with pytest.raises(ValueError, match="is different"):
         check_common_split(root, tmp_path / "common")

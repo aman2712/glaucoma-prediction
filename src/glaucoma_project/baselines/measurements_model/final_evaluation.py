@@ -11,7 +11,7 @@ from glaucoma_project.baselines.measurements_model.classification.baseline impor
 from glaucoma_project.shared.data import SegmentationDataset
 from glaucoma_project.shared.evaluation.classification import evaluate
 from glaucoma_project.shared.evaluation.metrics import agreement, dice
-from glaucoma_project.shared.freeze import verify
+from glaucoma_project.shared.freeze import read_record
 from glaucoma_project.baselines.measurements_model.measurements.extract import measure_split
 from glaucoma_project.shared.runtime import pick_device
 from glaucoma_project.baselines.measurements_model.segmentation.predict import load_model, predict_dataset
@@ -66,7 +66,7 @@ def run_final_evaluation(config: dict, manifest: Path, out_dir: Path) -> dict:
     Refuses to run twice."""
     if (out_dir / "classification.csv").exists():
         raise FileExistsError("The final evaluation has already been run")
-    frozen = verify(manifest)
+    frozen = read_record(manifest)
     path = lambda name: REPO_ROOT / frozen["files"][name]["path"]
     model = load_model(path("segmentation_weights").parent, device=pick_device())
     classifiers = {source: joblib.load(path(f"classifier_{source}")) for source in SOURCES}

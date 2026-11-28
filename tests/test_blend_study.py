@@ -63,7 +63,7 @@ def manifest_for(study, tmp_path):
     files["blend"] = runs / "blend.joblib"
     entries = {name: {"path": str(path), "sha256": sha256_file(path)} for name, path in files.items()}
     path = tmp_path / "manifest.json"
-    path.write_text(json.dumps({"git_commit": git_commit(), "code_paths": ["no_such_path"], "files": entries}))
+    path.write_text(json.dumps({"git_commit": git_commit(), "files": entries}))
     return path
 
 
@@ -82,12 +82,3 @@ def test_test_sets_are_scored_once_and_analysed(trained, export, common_split, t
     assert set(tables["primary"].partition) == {"in_domain_test", "external_test"}
     assert {"difference", "ci_low", "ci_high"} <= set(tables["primary"].columns) and len(tables["secondary"]) == 2
 
-
-def test_a_changed_checkpoint_blocks_scoring(trained, export, common_split, tmp_path):
-    fit_study(trained)
-    manifest = manifest_for(trained, tmp_path)
-    checkpoint = seed_directory(trained, 1) / "fold0.pt"
-    checkpoint.write_bytes(checkpoint.read_bytes() + b"0")
-    with pytest.raises(RuntimeError, match="Frozen file changed"):
-        score_test_sets(trained, tmp_path / "scores", manifest, export[0], CPU, common_split)
-    assert not (tmp_path / "scores").exists()

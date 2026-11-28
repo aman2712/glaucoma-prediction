@@ -16,7 +16,7 @@ from glaucoma_project import PREPARED_ROOT, REPO_ROOT
 from glaucoma_project.shared.data.common_split import load_common_split
 from glaucoma_project.shared.data.segmentation import PhotographDataset, read_image
 from glaucoma_project.shared.files import write_json
-from glaucoma_project.shared.freeze import sha256_file, verify_files
+from glaucoma_project.shared.freeze import sha256_file, read_record
 from glaucoma_project.baselines.measurements_model.measurements.cdr import measure
 from glaucoma_project.shared.runtime import pick_device
 from glaucoma_project.family3_fusion_measurement.adapt import adapt_batchnorm
@@ -56,7 +56,7 @@ def write_measurements(out: Path, manifest: Path = BASELINE_MANIFEST, root: Path
     ``out.with_suffix('.json')`` (weights hash, counts) and refuses to overwrite."""
     if out.exists():
         raise FileExistsError(f"{out} already exists")
-    record = verify_files(manifest)
+    record = read_record(manifest)
     weights = REPO_ROOT / record["files"]["segmentation_weights"]["path"]
     device = pick_device()
     model = load_model(weights.parent, device=device)

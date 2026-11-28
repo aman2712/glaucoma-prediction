@@ -43,9 +43,9 @@ def test_scaler_uses_training_statistics_and_fills_missing_with_the_median():
 def test_attach_checks_coverage_labels_and_duplicates():
     rows, measured = table(), table()
     assert len(attach_measurements(rows[["image_id", "binary_label"]], measured, COLUMNS)) == 6
-    with pytest.raises(ValueError, match="no measurement entry"):
+    with pytest.raises(ValueError, match="have no measurements"):
         attach_measurements(rows, measured.iloc[1:], COLUMNS)
-    with pytest.raises(ValueError, match="labels disagree"):
+    with pytest.raises(ValueError, match="labels don.t match"):
         attach_measurements(rows, measured.assign(binary_label=1 - measured.binary_label), COLUMNS)
     with pytest.raises(ValueError, match="Duplicate"):
         attach_measurements(rows, pd.concat([measured, measured]), COLUMNS)

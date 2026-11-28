@@ -37,7 +37,7 @@ def test_patient_shared_between_splits_is_rejected(export, rewrite_export):
     root, table = export
     table.loc[[0, 16], "patient_id"] = "shared_patient"
     rewrite_export(root, table)
-    with pytest.raises(ValueError, match="crosses splits"):
+    with pytest.raises(ValueError, match="appears in two splits"):
         audit_export(root)
 
 
@@ -53,5 +53,5 @@ def test_split_holding_the_wrong_dataset_is_rejected(export, rewrite_export):
     root, table = export
     table.loc[0, ["dataset", "chaksu_release"]] = ["papila", ""]
     rewrite_export(root, table)
-    with pytest.raises(ValueError, match="crossed evaluation roles"):
+    with pytest.raises(ValueError, match="in the wrong split"):
         audit_export(root)

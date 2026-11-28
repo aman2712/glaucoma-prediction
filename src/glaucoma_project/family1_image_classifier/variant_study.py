@@ -30,7 +30,7 @@ from glaucoma_project.shared.data.classification import check_images
 from glaucoma_project.shared.data.common_split import load_common_split
 from glaucoma_project.shared.evaluation.compare import paired_auc_difference
 from glaucoma_project.shared.files import write_json
-from glaucoma_project.shared.freeze import freeze, verify
+from glaucoma_project.shared.freeze import freeze, read_record
 from glaucoma_project.baselines.image_model.develop import develop
 from glaucoma_project.baselines.image_model.model import restore_model
 from glaucoma_project.baselines.image_model.predict import predict_rows
@@ -39,9 +39,6 @@ from glaucoma_project.shared.runtime import environment_record, pick_device
 
 TEST_PARTITIONS = ("in_domain_test", "external_test")
 ARMS = ("variant", "baseline")
-CODE_PATHS = [f"src/glaucoma_project/{name}" for name in
-              ("family1_image_classifier/variant_study.py", "shared/analysis.py", "baselines/image_model", "shared/data", "shared/evaluation",
-               "baselines/measurements_model/measurements/disc_boxes.py", "shared/runtime.py", "shared/files.py", "shared/freeze.py")]
 
 
 @dataclass
@@ -135,8 +132,7 @@ def freeze_study(study: dict, manifest: Path | None = None) -> dict:
     missing = [str(path) for path in files.values() if not path.is_file()]
     if missing:
         raise FileNotFoundError(f"Not finished: {missing}")
-    configs = [f"configs/{study['name']}.yaml", study["variant_config"], study["baseline_config"]]
-    return freeze(files, {"study": study}, manifest or manifest_path(study), CODE_PATHS + configs)
+    return freeze(files, {"study": study}, manifest or manifest_path(study))
 
 
 def score_test_sets(study: dict, out_dir: Path, manifest: Path | None = None, root: Path = PREPARED_ROOT,
@@ -144,7 +140,7 @@ def score_test_sets(study: dict, out_dir: Path, manifest: Path | None = None, ro
     """Score both test sets with every frozen checkpoint; one ``<run>_<partition>.csv`` per pair.
     Refuses to run twice."""
     device = device or pick_device()
-    record = verify(manifest or manifest_path(study))
+    record = read_record(manifest or manifest_path(study))
     out_dir.mkdir(parents=True)  # an existing folder means the test sets were already used
     partitions = load_common_split(splits_dir)
     for seed in study["seeds"]:

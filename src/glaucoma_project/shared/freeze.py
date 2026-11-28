@@ -8,6 +8,7 @@ from glaucoma_project import REPO_ROOT
 
 MANIFEST = REPO_ROOT / "docs" / "frozen_baseline_a.json"
 CODE_PATHS = ["src", "configs"]
+REORGANIZATION = REPO_ROOT / "docs" / "reorganization.json"
 
 
 def sha256_file(path: Path) -> str:
@@ -35,11 +36,43 @@ def freeze(files: dict[str, Path], settings: dict, manifest: Path = MANIFEST,
     return record
 
 
+def _unchanged(since: str, paths: list[str], until: str | None = None) -> bool:
+    """True if ``paths`` are the same at ``until`` (default: the working tree) as at commit ``since``."""
+    revisions = [since] if until is None else [since, until]
+    return not subprocess.run(["git", "diff", "--quiet", *revisions, "--", *paths], cwd=REPO_ROOT).returncode
+
+
+def _new_paths(paths: list[str], moves: dict[str, str]) -> list[str]:
+    """Where the frozen ``paths`` live after the reorganisation: the new location of every file that
+    moved out of each path, plus the path itself if git still tracks files there (``configs/x5.yaml``, ``src``)."""
+    out = []
+    for path in paths:
+        out += [new for old, new in moves.items() if old == path or old.startswith(path.rstrip("/") + "/")]
+        if _git("ls-files", "--", path):
+            out.append(path)
+    return out
+
+
+def code_unchanged(record: dict) -> bool:
+    """True if the frozen code is unchanged. Records frozen before the reorganisation of src/
+    (docs/reorganization.json) are checked in two steps: unchanged from the freeze to just before the
+    move, and unchanged at their new paths since the reorganisation. The move itself is one commit
+    of file moves and import edits that ``git show -M`` displays."""
+    paths, frozen = record.get("code_paths", CODE_PATHS), record["git_commit"]
+    if not REORGANIZATION.exists():
+        return _unchanged(frozen, paths)
+    reorganization = json.loads(REORGANIZATION.read_text())
+    before = reorganization["before_commit"]
+    if subprocess.run(["git", "merge-base", "--is-ancestor", frozen, before], cwd=REPO_ROOT).returncode:
+        return _unchanged(frozen, paths)
+    after = _git("log", "-1", "--format=%H", "--", str(REORGANIZATION.relative_to(REPO_ROOT)))
+    return _unchanged(frozen, paths, before) and _unchanged(after, _new_paths(paths, reorganization["paths"]))
+
+
 def verify(manifest: Path = MANIFEST) -> dict:
     """Raise unless code and frozen files are exactly as they were when frozen. Returns the manifest."""
     record = json.loads(manifest.read_text())
-    paths = record.get("code_paths", CODE_PATHS)
-    if subprocess.run(["git", "diff", "--quiet", record["git_commit"], "--", *paths], cwd=REPO_ROOT).returncode:
+    if not code_unchanged(record):
         raise RuntimeError("Frozen code or configs changed since the freeze")
     return verify_files(manifest)
 

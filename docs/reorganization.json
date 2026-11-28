@@ -1,6 +1,7 @@
 {
-  "note": "Pure move of src/glaucoma_project into shared/, baselines/ and three family folders. Frozen records keep their original paths; freeze.verify maps them with this file.",
+  "note": "src/glaucoma_project was reorganised into shared/, baselines/ and three family folders. move_commit only moves files and rewrites import lines and code-path lists (see git show -M). The next commit teaches freeze.verify to check frozen records in two steps: unchanged from the freeze to before_commit, and unchanged at their new paths (this map) since the last change to this file.",
   "before_commit": "d595b572da1f57f441557608e61f31209a6d7bf5",
+  "move_commit": "3605b1d",
   "paths": {
     "src/glaucoma_project/data/__init__.py": "src/glaucoma_project/shared/data/__init__.py",
     "src/glaucoma_project/data/audit.py": "src/glaucoma_project/shared/data/audit.py",

@@ -8,4 +8,7 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 *.egg-info/
-/data_pipeline/artifacts/
+
+# Slides: submitted as a PDF, kept out of the repository; Office lock files
+*.pptx
+~$*

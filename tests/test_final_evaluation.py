@@ -1,32 +1,39 @@
 import numpy as np
 import pandas as pd
 
-from glaucoma_project.classification.baseline import make_model
-from glaucoma_project.final_evaluation import _classification
+from glaucoma_project.baselines.measurements_model.classification.baseline import make_model
+from glaucoma_project.baselines.measurements_model.final_evaluation import classification_tables
 
 CONFIG = {"features": ["vcdr", "hcdr", "area_cdr"], "n_bootstrap": 20, "seed": 0}
+SOURCES = ["predicted", "expert"]
 
 
-def synthetic(split, source, n=120, suspects=0, seed=0):
+def fake_measurements(split, source, n=120, suspects=0, seed=0):
+    """Made-up ratios where glaucoma eyes have bigger ratios. The first `suspects` rows have no label."""
     rng = np.random.default_rng(seed)
     label = rng.integers(0, 2, n).astype(float)
     label[:suspects] = np.nan
-    base = 0.5 + 0.2 * np.nan_to_num(label, nan=0.5) + 0.05 * rng.normal(size=n)
+    ratio = 0.5 + 0.2 * np.nan_to_num(label, nan=0.5) + 0.05 * rng.normal(size=n)
     return pd.DataFrame({"image_id": [f"{split}{source}{i}" for i in range(n)], "split": split, "source": source,
-                         "binary_label": label, "vcdr": base, "hcdr": base, "area_cdr": base ** 2})
+                         "binary_label": label, "vcdr": ratio, "hcdr": ratio, "area_cdr": ratio ** 2})
 
 
-def test_classification_tables_cover_every_split_source_and_analysis():
-    measurements = pd.concat([synthetic("in_domain_test", s) for s in ("predicted", "expert")]
-                             + [synthetic("external_test", s, suspects=10) for s in ("predicted", "expert")])
-    train = synthetic("train", "predicted", 200)
-    frozen = {s: {"model": make_model(1).fit(train[CONFIG["features"]], train.binary_label), "threshold": 0.5}
-              for s in ("predicted", "expert")}
-    table, scores = _classification(measurements, frozen, CONFIG)
+def test_tables_cover_every_test_set_source_and_analysis():
+    parts = [fake_measurements("in_domain_test", source) for source in SOURCES]
+    parts += [fake_measurements("external_test", source, suspects=10) for source in SOURCES]
+    measurements = pd.concat(parts)
+    train = fake_measurements("train", "predicted", 200)
+    model = make_model(1).fit(train[CONFIG["features"]], train.binary_label)
+    frozen = {source: {"model": model, "threshold": 0.5} for source in SOURCES}
+
+    table, scores = classification_tables(measurements, frozen, CONFIG)
     keys = set(zip(table.split, table.source, table.analysis))
     assert ("external_test", "predicted", "suspects counted as glaucoma") in keys
     assert ("in_domain_test", "vcdr only (no model)", "main") in keys
-    assert ("in_domain_test", "predicted", "suspects counted as glaucoma") not in keys
+    assert ("in_domain_test", "predicted", "suspects counted as glaucoma") not in keys  # CHAKSU has no suspects here
+
     main = table[(table.split == "external_test") & (table.source == "predicted") & (table.analysis == "main")]
-    assert main.n.iloc[0] == 110 and set(main.metric) >= {"auc", "sensitivity", "specificity"}
-    assert scores.binary_label.notna().all() and len(scores) == 120 * 2 + 110 * 2
+    assert main.n.iloc[0] == 110  # the 10 suspects are left out
+    assert set(main.metric) >= {"auc", "sensitivity", "specificity"}
+    assert scores.binary_label.notna().all()
+    assert len(scores) == 120 * 2 + 110 * 2

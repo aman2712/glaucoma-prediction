@@ -1,0 +1,37 @@
+# Indira's CNN study: six variants of the photo CNN, 3 seeds each. Results: docs/results.md.
+# Every experiment starts from `base` and applies its `changes`.
+seeds: [2440, 2441, 2442]
+base:
+  batch_size: 16
+  epochs: 25
+  warmup_epochs: 2            # epochs that train only the new heads
+  patience: 6                 # fine-tuning epochs without validation AUC gain before stopping
+  head_lr: 0.0001
+  backbone_lr: 0.00001
+  weight_decay: 0.0001
+  target_sensitivity: 0.9     # the cutoff keeps at least this sensitivity on validation
+  anatomy_weight: 0.5         # weight of the cup-to-disc ratio loss
+  model_name: resnet18
+  auxiliary: false            # also predict the three cup-to-disc ratios
+  fusion: false               # feed the predicted ratios to the classifier
+  partial: false              # fine-tune only the last ResNet block
+  strong_colour: false        # stronger colour augmentation
+experiments:
+  resnet_reference:
+    hypothesis: Establish the image-only reference under the new runner.
+    changes: {}
+  last_block:
+    hypothesis: Fine-tuning only layer4 reduces overfitting.
+    changes: {partial: true}
+  efficientnet:
+    hypothesis: An alternative compact backbone improves development discrimination.
+    changes: {model_name: efficientnet_b0}
+  ratio_head:
+    hypothesis: Training image features to predict CDRs improves classification.
+    changes: {auxiliary: true}
+  ratio_fusion:
+    hypothesis: Adding predicted CDRs to the classifier improves on auxiliary supervision alone.
+    changes: {auxiliary: true, fusion: true}
+  strong_colour:
+    hypothesis: Stronger source-only photometric augmentation improves validation camera robustness.
+    changes: {auxiliary: true, fusion: true, strong_colour: true}

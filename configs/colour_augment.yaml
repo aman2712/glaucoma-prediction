@@ -1,0 +1,11 @@
+# colour_augment study (design in docs/experiment_log.md, "shift studies design"): stronger augmentation and per-image normalisation against the photo_only model.
+name: colour_augment
+variant_config: configs/colour_augment_variant.yaml
+baseline_config: configs/photo_only.yaml
+baseline_scores: runs/ratio_inputs/final        # test scores of the photo_only runs (on the cluster)
+seeds: [2440, 2441, 2442, 2443, 2444]
+gate_seeds: [2440, 2441, 2442]
+source_camera: Remidio
+runs_dir: runs/colour_augment
+n_bootstrap: 2000
+bootstrap_seed: 2440

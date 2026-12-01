@@ -23,7 +23,3 @@ Overleaf works too: upload the folder and compile `main.tex` with pdfLaTeX or Xe
 ## Evidence
 
 Every number in the report comes from `docs/records/` (see `docs/results.md`).
-
-## Before submission
-
-The team reads every reference and confirms it says what the text claims.

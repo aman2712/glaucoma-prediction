@@ -2,7 +2,9 @@
 
 We use two public datasets of fundus photos. CHAKSU is for building the models and for a first
 test. PAPILA, from another country, camera and hospital, is the second test, and no model ever
-trains on it. The photos are not in this repository: you download them yourself.
+trains on it. The datasets are not in this repository: you
+download them yourself. The only photographs here are four cropped PAPILA eyes in a figure of the
+report.
 
 ## The two datasets
 

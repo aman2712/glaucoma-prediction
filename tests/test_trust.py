@@ -60,3 +60,23 @@ def test_a_scored_photo_without_measurements_is_an_error(tmp_path):
     measurements.iloc[1:].to_csv(folder / "measurements_test.csv", index=False)
     with pytest.raises(ValueError, match="no saved measurements"):
         trust.load_results(folder)
+
+
+def test_paired_comparisons_use_only_the_photos_both_models_scored():
+    names = [f"i{k}" for k in range(40)]
+    label = np.tile([0, 1], 20)
+    scored = lambda values, ids: pd.DataFrame({"image_id": ids, "score": values})
+    models = {"good": scored(label + np.linspace(0, 0.2, 40), names), "poor": scored(np.linspace(0, 1, 40)[:30], names[:30])}
+    truth = pd.DataFrame({"image_id": names, "binary_label": label, "analysis_group": names})
+    table = trust.paired_comparisons({"external_test": models}, [("good", "poor")], truth, n_bootstrap=50, seed=0)
+    row = table.iloc[0]
+    assert (row.test_set, row.first, row.second, row.photos, row.glaucoma) == ("PAPILA", "good", "poor", 30, 15)
+    assert row.difference > 0 and row.ci_low <= row.difference <= row.ci_high
+
+
+def test_calibration_is_reported_for_each_model():
+    results = pd.DataFrame({"split": ["in_domain_test"] * 4 + ["external_test"] * 4,
+                            "binary_label": [0.0, 1.0] * 4, "score": [0.5] * 8})
+    table = trust.calibration_by_model({"a": results, "b": results.assign(score=results.binary_label)})
+    assert sorted(set(table.model)) == ["a", "b"] and len(table) == 4
+    assert table[table.model == "b"].brier.max() == 0 and np.allclose(table[table.model == "a"].brier, 0.25)

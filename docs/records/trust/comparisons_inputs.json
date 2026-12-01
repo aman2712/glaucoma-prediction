@@ -1,0 +1,11 @@
+{
+  "post_hoc": true,
+  "bootstrap_resamples": 2000,
+  "seed": 2440,
+  "input_sha256": {
+    "measurement_scores": "a70ec387b95a133a85f136564576460da142fd81dfeca786a727cba0dc8976df",
+    "robust_scores": "99fe7dbd64945f8a7a5984e3c6f19832e0a4691437a3f6d1182fa0917658a446",
+    "photo_scores_in_domain_test": "46e316af96c5c476b55a0cd0b766639eec49f4a97fe2cda55094b2230fc5482d",
+    "photo_scores_external_test": "b432036265784a75e81a0fa5b29e601d7428a20a19c59c1b2ad0a28b7b2238a4"
+  }
+}

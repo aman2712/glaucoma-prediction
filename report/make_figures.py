@@ -62,7 +62,26 @@ def paired_figure():
 def trust_figure():
     results = trust.load_results()
     reliability = pd.read_csv(RECORDS / "trust" / "reliability.csv")
-    return trust.figure(results, reliability, trust.frozen_threshold())
+    fig = trust.figure(results, reliability, trust.frozen_threshold())
+    shrink_to_page(fig)
+    return fig
+
+
+def shrink_to_page(fig, size=(4.8, 1.65)):
+    """Redraw a wide figure at the page's text width (inches), so its text is printed at the size set here."""
+    fig.set_size_inches(*size)
+    for ax in fig.axes:
+        ax.title.set_fontsize(7)
+        ax.xaxis.label.set_fontsize(6.5)
+        ax.yaxis.label.set_fontsize(6.5)
+        ax.tick_params(labelsize=6)
+        for text in ax.texts + list(ax.get_legend().get_texts()):
+            text.set_fontsize(5.5)
+        for line in ax.lines:
+            line.set_markersize(3)
+            line.set_linewidth(1)
+    fig.axes[0].legend(loc="lower right", fontsize=5.5)  # clear of both curves
+    fig.tight_layout(pad=0.3)
 
 
 if __name__ == "__main__":

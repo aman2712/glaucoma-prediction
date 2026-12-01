@@ -4,7 +4,13 @@ It reads only the frozen test run's per-photo scores and measurements, so it ope
 changes nothing. It was done after the test results were seen, so it describes the model; it is
 not used to change the model or its threshold. The small summary tables and one figure go to
 docs/records/trust/, which notebooks/09_trust_and_errors.ipynb shows.
+
+With --comparisons it instead writes the paired AUC differences between the main models
+(comparisons.csv) and the calibration of measurement_baseline next to the main model's
+(calibration_by_model.csv), both also post hoc. That needs the photo_baseline per-photo scores, which are kept
+locally in data/ and are not in the repository.
 """
+import argparse
 import math
 
 import joblib
@@ -12,9 +18,11 @@ import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
 
-from glaucoma_project import FROZEN_DIR, RECORDS_DIR, REPO_ROOT
+from glaucoma_project import COMMON_SPLIT_DIR, FROZEN_DIR, RECORDS_DIR, REPO_ROOT
+from glaucoma_project.shared.evaluation.compare import paired_auc_difference
+from glaucoma_project.shared.files import write_json
 from glaucoma_project.shared.evaluation.screening import calibration_metrics, confusion_metrics, ranking_metrics, reliability_table
-from glaucoma_project.shared.freeze import read_record
+from glaucoma_project.shared.freeze import read_record, sha256_file
 
 TEST_DIR = REPO_ROOT / "runs" / "robust_segmentation" / "test"
 OUT_DIR = RECORDS_DIR / "trust"
@@ -22,6 +30,11 @@ TEST_SETS = {"in_domain_test": "CHAKSU test", "external_test": "PAPILA"}
 RELIABILITY_BINS = 5  # few photos per test set, so wide bins
 SMALL_GROUP = 5  # fewer glaucoma photos than this: too few to judge
 POST_HOC_SENSITIVITIES = (0.80, 0.90)
+MEASUREMENT_SCORES = REPO_ROOT / "runs" / "final" / "common_split" / "scores.csv"
+PHOTO_SCORES_DIR = REPO_ROOT / "data" / "teammate_scores"  # local only: it holds patient ids
+COMPARED_PAIRS = [("measurement_baseline", "photo_baseline"), ("robust_segmentation", "photo_baseline"),
+                  ("robust_segmentation", "expert_outlines"), ("measurement_baseline", "expert_outlines")]
+BOOTSTRAP_RESAMPLES, BOOTSTRAP_SEED = 2000, 2440
 
 
 def load_results(test_dir=TEST_DIR):
@@ -165,6 +178,65 @@ def write_all(out=OUT_DIR, test_dir=TEST_DIR):
     return tables
 
 
+def paired_comparisons(scores, pairs, truth, n_bootstrap=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SEED):
+    """AUC of the first model minus the second, per test set, on the photos both scored.
+
+    ``scores`` is {split: {model: table of image_id, score}}; ``truth`` holds image_id, binary_label and
+    analysis_group, the patient group that the paired bootstrap resamples.
+    """
+    rows = []
+    for split, models in scores.items():
+        for first, second in pairs:
+            shared = models[first].merge(models[second], on="image_id", suffixes=("_first", "_second"),
+                                         validate="one_to_one")
+            shared = shared.merge(truth, on="image_id", validate="one_to_one").dropna(subset=["binary_label"])
+            result = paired_auc_difference(shared.binary_label, shared.score_first, shared.score_second,
+                                           shared.analysis_group, n_bootstrap, seed)
+            rows.append({"test_set": TEST_SETS[split], "first": first, "second": second, "photos": len(shared),
+                         "glaucoma": int(shared.binary_label.sum()), "auc_first": result["auc_a"],
+                         "auc_second": result["auc_b"], "difference": result["difference"],
+                         "ci_low": result["ci_low"], "ci_high": result["ci_high"]})
+    return pd.DataFrame(rows)
+
+
+def calibration_by_model(models):
+    """``calibration`` of several models, from {name: results with split, binary_label and score}."""
+    return pd.concat([calibration(results).assign(model=name) for name, results in models.items()], ignore_index=True)
+
+
+def write_comparisons(out=OUT_DIR, test_dir=TEST_DIR, measurement_scores=MEASUREMENT_SCORES,
+                      photo_dir=PHOTO_SCORES_DIR):
+    """Save the paired comparisons of the frozen models' saved scores, with the hash of every input."""
+    photo_files = {split: photo_dir / f"{split}_predictions.csv" for split in TEST_SETS}
+    measured = pd.read_csv(measurement_scores)
+    robust = pd.read_csv(test_dir / "scores.csv")
+    columns = ["image_id", "score"]
+    scores = {}
+    for split in TEST_SETS:
+        part = measured[measured.split == split]
+        photo = pd.read_csv(photo_files[split]).rename(columns={"probability": "score"})
+        scores[split] = {"measurement_baseline": part[part.source == "predicted"][columns],
+                         "expert_outlines": part[part.source == "expert"][columns],
+                         "robust_segmentation": robust[robust.split == split][columns],
+                         "photo_baseline": photo[columns]}
+    truth = pd.read_csv(COMMON_SPLIT_DIR / "all.csv")[["image_id", "binary_label", "analysis_group"]]
+    table = paired_comparisons(scores, COMPARED_PAIRS, truth)
+    out.mkdir(parents=True, exist_ok=True)
+    table.to_csv(out / "comparisons.csv", index=False)
+    calibration_by_model({"measurement_baseline": measured[measured.source == "predicted"],
+                          "robust_segmentation": robust}).to_csv(out / "calibration_by_model.csv", index=False)
+    inputs = {"measurement_scores": measurement_scores, "robust_scores": test_dir / "scores.csv",
+              **{f"photo_scores_{split}": path for split, path in photo_files.items()}}
+    write_json(out / "comparisons_inputs.json", {"post_hoc": True, "bootstrap_resamples": BOOTSTRAP_RESAMPLES,
+               "seed": BOOTSTRAP_SEED, "input_sha256": {name: sha256_file(path) for name, path in inputs.items()}})
+    return table
+
+
 if __name__ == "__main__":
-    for name, table in write_all().items():
-        print(f"\n{name}\n{table.round(3).to_string(index=False)}")
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--comparisons", action="store_true", help="write the paired comparisons instead")
+    if parser.parse_args().comparisons:
+        print(write_comparisons().round(3).to_string(index=False))
+    else:
+        for name, table in write_all().items():
+            print(f"\n{name}\n{table.round(3).to_string(index=False)}")

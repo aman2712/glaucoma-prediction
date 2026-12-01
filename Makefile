@@ -11,6 +11,7 @@ help:
 	@echo "make robust_segmentation   re-score robust_segmentation on both test sets (about 2 minutes)"
 	@echo "make predict CASE=<id>     score one photo with the main model and save a picture of its outlines"
 	@echo "make failure_case          the same for the model's worst PAPILA miss, picked by a fixed rule"
+	@echo "make case_figure           redraw the report's figure of expert and model outlines"
 
 setup:
 	python3 -m venv .venv
@@ -32,6 +33,9 @@ measurement_baseline: weights
 robust_segmentation: weights
 	$(PYTHON) -m glaucoma_project.family3_fusion_measurement.robust_final configs/robust_segmentation.yaml score \
 		--out runs/reproduce/robust_segmentation_$$(date +%Y%m%d_%H%M%S)
+
+case_figure: weights
+	$(PYTHON) -m glaucoma_project.shared.report_figures --cases
 
 predict:
 	@test -n "$(CASE)" || { echo "Usage: make predict CASE=<image_id from splits/all.csv>"; exit 1; }

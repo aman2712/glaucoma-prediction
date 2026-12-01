@@ -20,8 +20,9 @@ on photos from a hospital and camera the model has never seen?
 | CHAKSU test release | test, same source | 335 | 51 |
 | PAPILA (Spain, a different camera) | test, new hospital | 420 | 87 |
 
-The photos are not in this repository. You download them yourself (see
-[`docs/data.md`](docs/data.md)). The split is fixed in
+The datasets are not in this repository; the only photographs here are four cropped PAPILA eyes
+in a figure of the report (PAPILA, GPL 3.0+; Kovalyk et al., 2022). You download the datasets
+yourself (see [`docs/data.md`](docs/data.md)). The split is fixed in
 [`splits/all.csv`](splits/all.csv). All photos of the same patient stay on the same side of
 the split, so the model is never tested on a person it trained on. PAPILA's labels were never
 used for training or for picking any setting.

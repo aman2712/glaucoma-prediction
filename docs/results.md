@@ -285,6 +285,7 @@ part of screening, next to eye-pressure measurement and other tests, never the o
 | shift studies | `records/frozen/<study>.json` | `records/<study>/` | 07 | `configs/<study>.yaml` |
 | Indira's CNN study | | [`records/anatomy_cnn/`](records/anatomy_cnn/) | 08 | `anatomy_cnn.yaml` |
 | Seed check (main model) | | [`records/seed_check/`](records/seed_check/) | | `robust_segmentation.yaml`, seeds changed |
+| Paired comparisons across models (post-hoc) | | [`records/trust/comparisons.csv`](records/trust/comparisons.csv), `calibration_by_model.csv` | | |
 | Trust and errors (main model) | [`robust_segmentation.json`](records/frozen/robust_segmentation.json) | [`records/trust/`](records/trust/) | 09 | |
 
 `make measurement_baseline` and `make robust_segmentation` re-score the two main models and

@@ -211,7 +211,7 @@ aren't lost discs. They follow the cup size the experts drew:
 | Glaucoma, caught | 43 | 0.65 | 0.62 |
 | Glaucoma, missed | 42 | 0.38 | 0.53 |
 | Healthy, cleared | 325 | 0.31 | 0.50 |
-| Healthy, flagged | 8 | 0.56 | 0.60 |
+| Healthy, flagged | 8 | 0.56 | 0.59 |
 
 The model can't see glaucoma that doesn't show as a large cup, and it flags healthy eyes that have
 one. It also draws PAPILA's cups the way CHAKSU's experts did, larger than PAPILA's experts.

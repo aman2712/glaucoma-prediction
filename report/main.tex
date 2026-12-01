@@ -197,7 +197,7 @@ The frozen network is one training run, so we retrained the exact recipe with fo
 \textbf{Bonus challenge.} We attempted external generalisation with PAPILA as the shifted hospital: frozen models, no PAPILA label used for any choice, and analyses of calibration, cameras and failures. The mitigation, robust segmentation, was chosen on a Remidio-only development check and helped (AUROC +0.092; calibration error 0.208 to 0.087; \Chaksu{} AUROC unchanged within noise). Earlier studies had already scored PAPILA, so it was not untouched.
 
 \section{Conclusion}
-Measuring the disc and cup beat a whole-photo network on the training hospital, and adding the ratios to a CNN did not help. At a new hospital every model dropped. Training the segmentation network to cope with new cameras recovered part of the drop (PAPILA AUROC 0.731 to 0.823; +0.066 on average over five seeds). Part of the rest likely reflects how the two hospitals define glaucoma and draw the cup, and the threshold did not transfer, so a new site needs its own calibration.
+Measuring the disc and cup beat a whole-photo network on the training hospital; adding the ratios to a CNN did not help. At a new hospital every model dropped. Training the segmentation network for new cameras recovered part of the drop (PAPILA AUROC 0.731 to 0.823; +0.066 on average over five seeds). Differences in how the hospitals define glaucoma and draw the cup likely explain part of the rest. The threshold did not transfer, so a new site needs its own.
 
 \bibliographystyle{splncs04}
 \bibliography{references}
@@ -205,14 +205,14 @@ Measuring the disc and cup beat a whole-photo network on the training hospital, 
 \clearpage
 \appendix
 \section{Reproducibility Notes}\label{app:repro}
-Code: \url{https://github.com/aman2712/glaucoma-prediction}. Tag \texttt{final} is the version submitted with this report. Tag \texttt{defense} is the state we defended, before the case figure and the post-hoc comparisons were added. The datasets must be downloaded separately (\path{docs/data.md}); trained weights are in the release \texttt{model-weights-v1} and are checked against the hashes in the frozen records.
+Code: \url{https://github.com/aman2712/glaucoma-prediction}. Tag \texttt{final} is the version submitted with this report. Compared with tag \texttt{defense}, the state we defended, it adds the case figure, post-hoc comparisons of saved scores and writing revisions; the data split, models, settings and frozen records are unchanged. The datasets must be downloaded separately (\path{docs/data.md}); trained weights are in the release \texttt{model-weights-v1} and are checked against the hashes in the frozen records.
 \begin{itemize}
 \item \textbf{Set up:} \texttt{make setup}, then prepare the data and run \texttt{make check\_split}.
 \item \textbf{Re-score:} \texttt{make} \path{measurement_baseline} gives 0.943 and 0.731; \texttt{make} \path{robust_segmentation} gives 0.932 and 0.823 in about 2 minutes on a laptop. Both download the weights first.
 \item \textbf{One case:} \texttt{make predict CASE=}\textit{image\_id}; \texttt{make failure\_case} runs RET088OS.
 \item \textbf{Sources of each number:} frozen records in \path{docs/records/frozen/}, result tables in \path{docs/records/<study>/}, the trust tables in \path{docs/records/trust/}, one notebook per study, and the settings in \path{configs/<study>.yaml}. \path{docs/results.md} maps each study to its files; \path{docs/experiment_log.md} has every hypothesis, setting and outcome.
 \item \textbf{Seed check:} seeds 2441--2444 were trained on the cluster with the unchanged recipe; their summary is in \path{docs/records/seed_check/} and the experiment log (\texttt{seed\_check}).
-\item \textbf{Determinism:} seeds are fixed and \texttt{CUBLAS\_WORKSPACE\_CONFIG} is set on the cluster, but GPU training is not bit-for-bit repeatable; re-scoring a frozen model is.
+\item \textbf{Determinism:} seeds are fixed and \texttt{CUBLAS\_WORKSPACE\_CONFIG} is set on the cluster, but GPU training is not bit-for-bit repeatable; re-scoring a frozen model gives the reported values to three decimals.
 \item \textbf{Figures:} Fig.~\ref{fig:overview} is drawn in \path{figures/overview.tex}; Fig.~\ref{fig:trust} and~\ref{fig:deltas} come from \path{report/make_figures.py}, which reads the saved records and runs no model. Fig.~\ref{fig:cases} (\path{figures/qualitative_cases.png}) comes from \texttt{make} \path{case_figure}, which needs the prepared data and reproduces the recorded mean Dice.
 \item \textbf{Post-hoc comparisons:} \path{docs/records/trust/comparisons.csv} and \path{calibration_by_model.csv}, written by the trust module with \texttt{-{}-comparisons}. They need the photo\_baseline per-photo scores, which are kept outside the repository; input hashes are in \path{comparisons_inputs.json}.
 \end{itemize}
@@ -276,7 +276,7 @@ Outcome & Photos & Expert vCDR & Model vCDR\\\midrule
 Glaucoma, caught & 43 & 0.65 & 0.62\\
 Glaucoma, missed & 42 & 0.38 & 0.53\\
 Healthy, cleared & 325 & 0.31 & 0.50\\
-Healthy, flagged & 8 & 0.56 & 0.60\\\bottomrule
+Healthy, flagged & 8 & 0.56 & 0.59\\\bottomrule
 \end{tabular}
 \end{table}
 
